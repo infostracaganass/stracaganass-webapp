@@ -2345,7 +2345,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
   )}
 </div>
           </section></div>
-      <div className="v3-screen" hidden={appScreen !== "members"}><h1>Area soci</h1><Card>
+      <div className="v3-screen" hidden={appScreen !== "members"}><h1 style={{display:"flex",alignItems:"center",gap:8,color:"#17447E"}}><ChevronRight size={22} color="#17447E" aria-hidden="true"/>Area soci</h1><Card>
   <div
     style={{
       padding: isMobile ? 16 : 24,
