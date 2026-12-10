@@ -38,6 +38,6 @@ export async function GET() {
   lines.push("END:VCALENDAR");
   return new Response(lines.map(fold).join("\r\n") + "\r\n", { headers: {
     "Content-Type": "text/calendar; charset=utf-8",
-    "Cache-Control": "public, max-age=0, s-maxage=300, must-revalidate"
+    "Cache-Control": "no-store"
   }});
 }
