@@ -422,7 +422,7 @@ const TOP_ALERT_BANNER = {
     Campagna sponsor 2027
   </>
 ),
-  body: "Dietro ogni nota, ogni sorriso e ogni momento che portiamo nelle piazze ci sono anche persone, aziende e realtà che scelgono di credere in noi. Sostenere la Straca significa entrare a far parte di una storia fatta di musica, territorio, amicizia e condivisione. Vuoi esserci anche tu? Allora sappi che la campagna sostenitori 2027 è aperta. Scopri le possibilità di sostegno contattando direttamente sabrina.mottini@hotmail.com, oppure, visita la pagina dedicata agli sponsor sul nostro sito web. La Straca suona. Ma insieme, suoniamo più forte.",
+  body: "Dietro ogni nota, ogni sorriso e ogni momento che portiamo nelle piazze ci sono anche persone, aziende e realtà che scelgono di credere in noi. Sostenere la Straca significa entrare a far parte di una storia fatta di musica, territorio, amicizia e condivisione. Vuoi esserci anche tu? Allora sappi che la campagna sostenitori 2027 è aperta. Scopri le possibilità di sostegno contattando direttamente info@stracaganass.com, oppure, visita la pagina dedicata agli sponsor sul nostro sito web. La Straca suona. Ma insieme, suoniamo più forte.",
 };
 
 const MEMBERS_MATERIAL_LINKS = {
@@ -3651,12 +3651,12 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
                   </Card>
                 </a>
               ))}
-              <a href="mailto:sabrina.mottini@hotmail.com">
+              <a href="mailto:info@stracaganass.com">
                   <Card>
                     <div style={{padding:isMobile ? 14 : 20,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
                       <div style={{display:"flex",alignItems:"center",gap:10,minWidth:0}}>
                         <Mail size={18} color="#17447E" style={{flexShrink:0}}/>
-                        <div><div style={{fontWeight:500}}>Contattaci</div><div style={{fontSize:14,color:"#64748b"}}>Scrivici un'email</div></div>
+                        <div><div style={{fontWeight:500}}>Contattaci</div><div style={{fontSize:14,color:"#64748b"}}>info@stracaganass.com</div></div>
                       </div>
                       <ExternalLink size={16} color="#17447E" style={{flexShrink:0}}/>
                     </div>
