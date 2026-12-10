@@ -86,3 +86,47 @@ ul {
 .straca-app .straca-app-hero > div {padding:16px!important;}
 .straca-app .straca-button {padding:10px 13px!important;}
 }
+
+/* StracAPP 3.0 — mobile-first shell */
+.straca-v3 {max-width:980px;margin:0 auto;width:100%;padding:0 20px 110px!important;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important;}
+.straca-v3 .v3-header {position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;background:#fff;border-bottom:1px solid #DCE7F4;}
+.v3-brand {display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;color:#17447E;padding:0;cursor:pointer;min-width:0;}
+.v3-brand img {width:48px;height:48px;object-fit:contain;flex:none;}
+.v3-brand span {display:grid;line-height:1.12;min-width:0;}
+.v3-brand strong {font-size:25px;font-weight:600;letter-spacing:-.04em;}
+.v3-brand small {font-size:10px;letter-spacing:.04em;font-weight:500;}
+.v3-icon-button {display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#EAF3FF;color:#17447E;cursor:pointer;}
+.v3-screen {display:grid;gap:16px;padding-top:20px;min-width:0;}
+.v3-screen[hidden] {display:none!important;}
+.v3-screen h1 {font-size:clamp(26px,5vw,38px);font-weight:600;letter-spacing:-.045em;line-height:1.15;margin:0;}
+.v3-intro {padding:8px 0 4px;}
+.v3-intro>span,.v3-kicker {font-size:11px;font-weight:600;letter-spacing:.09em;}
+.v3-intro h1 {margin-top:5px;}
+.v3-next {background:#FFF5CE;border-radius:20px;padding:22px;display:grid;gap:10px;min-width:0;}
+.v3-next h2 {font-size:clamp(22px,5vw,32px);margin:0;font-weight:600;line-height:1.18;letter-spacing:-.035em;}
+.v3-next p {margin:0;overflow-wrap:break-word;}
+.v3-meta {display:flex;align-items:flex-start;gap:8px;font-size:14px;min-width:0;}
+.v3-meta svg,.v3-list-row>svg,.v3-actions svg {flex:none;}
+.v3-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.v3-actions a {background:#fff;border-radius:99px;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:14px;white-space:nowrap;}
+.v3-actions a:first-child {background:#FFD647;}
+.v3-section-title {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;}
+.v3-section-title h2 {font-size:22px;line-height:1.2;font-weight:600;margin:0;letter-spacing:-.03em;}
+.v3-section-title button {border:0;background:transparent;color:#17447E;display:flex;align-items:center;gap:3px;white-space:nowrap;min-height:44px;cursor:pointer;font-size:14px;}
+.v3-list {display:grid;gap:0;min-width:0;}
+.v3-list-row {width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;color:#17447E;border:0;border-bottom:1px solid #DCE7F4;padding:12px 4px;min-height:64px;cursor:pointer;min-width:0;}
+.v3-date-chip {width:52px;flex:none;display:grid;text-align:center;place-content:center;background:#EAF3FF;border-radius:12px;min-height:54px;line-height:1.15;}
+.v3-date-chip strong {font-size:22px;font-weight:600;}
+.v3-date-chip small {font-size:10px;}
+.v3-row-text {flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:break-word;}
+.v3-row-text strong {font-weight:500;font-size:15px;}
+.v3-row-text small,.v3-muted {font-size:13px;color:#64748b;}
+.v3-news-preview {background:#F7FAFF;border-radius:12px;padding:14px;border:0;}
+.v3-nav {position:fixed;bottom:0;left:0;right:0;z-index:100;background:#fff;border-top:1px solid #DCE7F4;box-shadow:0 -4px 24px rgba(23,68,126,.06);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));}
+.v3-nav>div {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:720px;margin:auto;gap:4px;}
+.v3-nav button {border:0;background:transparent;color:#64748b;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;cursor:pointer;padding:5px 2px;font-size:11px;white-space:nowrap;}
+.v3-nav button[aria-current=page] {background:#EAF3FF;color:#17447E;font-weight:600;}
+.straca-v3 .v3-screen>section:not(.v3-intro) {background:#fff!important;border:0!important;padding:0!important;min-width:0;}
+.straca-v3 .v3-screen>section h2 {font-weight:600;font-size:26px!important;}
+.straca-v3 .v3-screen .straca-card {box-shadow:none!important;border-radius:16px!important;}
+@media(max-width:600px){.straca-v3.straca-app {padding-inline:14px!important;}.v3-next{padding:17px;}.v3-screen{gap:14px;padding-top:16px;}.v3-header{padding-block:10px;}.v3-brand img{width:40px;height:40px;}.v3-brand strong{font-size:23px;}.v3-section-title h2{font-size:20px;}.v3-actions a{padding:9px 12px;}.straca-v3 .v3-screen>section h2{font-size:24px!important;}}
