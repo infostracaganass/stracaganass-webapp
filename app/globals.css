@@ -33,7 +33,7 @@ body {
   padding: 0;
   background: #ffffff;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--straca-font, "DM Sans"), Arial, Helvetica, sans-serif;
 }
 
 a {
@@ -59,7 +59,7 @@ ul {
 
 /* Straca Corporate — presentation only */
 .straca-app { padding-bottom: 100px !important; }
-.straca-app .straca-card { min-width: 0; overflow-wrap: anywhere; }
+.straca-app .straca-card { min-width: 0; overflow-wrap: break-word; }
 .straca-app .straca-app-hero { background: linear-gradient(115deg, #fff 65%, #FFF5CE 100%) !important; border-top: 5px solid #FFD647 !important; }
 .straca-app .straca-button { transition: box-shadow .15s ease, filter .15s ease; min-height: 44px; }
 .straca-app .straca-button:not(:disabled):hover { filter: brightness(.96); box-shadow: 0 3px 12px rgba(23,68,126,.10); }
@@ -68,3 +68,21 @@ ul {
 .straca-app input, .straca-app textarea { color: #17447E; }
 @media (max-width: 600px) { .straca-app .straca-app-hero > div { padding: 18px !important; } .straca-app .straca-app-hero > div span { letter-spacing: -.035em; } }
 @media (prefers-reduced-motion: reduce) { .straca-app .straca-button { transition: none; } }
+
+/* Shared website typography, responsive event metadata */
+.straca-app {line-height:1.5; font-weight:400;}
+.straca-app .straca-card, .straca-app .straca-card > div {min-width:0;}
+.straca-app .straca-date, .straca-app .straca-event-action {white-space:nowrap; flex-shrink:0;}
+.straca-app .straca-place {min-width:0; overflow-wrap:break-word;}
+.straca-app .straca-event-action svg {flex-shrink:0;}
+.straca-app .straca-event-action {margin-left:0!important; font-weight:500!important;}
+.straca-app .straca-button {font-weight:500!important; max-width:100%;}
+.straca-app .straca-button svg {flex-shrink:0;}
+@media(max-width:600px){
+.straca-app {padding-inline:12px!important;}
+.straca-app section {min-width:0;}
+.straca-app .straca-card {border-radius:18px!important;}
+.straca-app .straca-event-action {padding:5px 9px!important; font-size:12px!important;}
+.straca-app .straca-app-hero > div {padding:16px!important;}
+.straca-app .straca-button {padding:10px 13px!important;}
+}

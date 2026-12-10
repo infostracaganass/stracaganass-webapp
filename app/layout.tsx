@@ -1,4 +1,6 @@
 import "./globals.css";
+import { DM_Sans } from "next/font/google";
+const dmSans = DM_Sans({ subsets: ["latin"], display: "swap", variable: "--straca-font" });
 import type { Metadata } from "next";
 import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -17,7 +19,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="it">
-      <body>
+      <body className={dmSans.variable}>
         {children}
         <SpeedInsights />
         <Analytics />
