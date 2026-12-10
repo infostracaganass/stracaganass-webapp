@@ -33,7 +33,7 @@ body {
   padding: 0;
   background: #ffffff;
   color: var(--foreground);
-  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-family: var(--straca-font, "DM Sans"), Arial, Helvetica, sans-serif;
 }
 
 a {
