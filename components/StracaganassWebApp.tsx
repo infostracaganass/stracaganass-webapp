@@ -281,12 +281,12 @@ async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <div
-      className={className}
+      className={`straca-card ${className}`}
       style={{
         background: "white",
-        border: "1px solid #e2e8f0",
+        border: "1px solid #DCE7F4",
         borderRadius: 24,
-        boxShadow: "0 10px 30px rgba(15,23,42,0.06)",
+        boxShadow: "0 5px 20px rgba(23,68,126,0.06)",
       }}
     >
       {children}
@@ -309,32 +309,33 @@ function Button({
   title?: string;
   style?: React.CSSProperties;
 }) {
-  let background = "#0284c7";
-  let color = "white";
+  let background = "#FFD647";
+  let color = "#17447E";
   let border = "none";
 
   if (variant === "secondary") {
-    background = "#facc15";
-    color = "#111827";
+    background = "#FFD647";
+    color = "#17447E";
   }
   if (variant === "outline") {
     background = "white";
-    color = "#0f172a";
-    border = "1px solid #cbd5e1";
+    color = "#17447E";
+    border = "1px solid #D5E3F5";
   }
   if (variant === "dark") {
-    background = "#0f172a";
+    background = "#17447E";
     color = "white";
   }
 
   return (
     <button
+      className="straca-button"
       title={title}
       disabled={disabled}
       onClick={onClick}
       style={{
-  padding: "12px 16px",
-  borderRadius: 16,
+  padding: "12px 18px",
+  borderRadius: 100,
   background,
   color,
   border,
@@ -375,7 +376,7 @@ function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
         minHeight: 48,
         padding: "12px 14px",
         borderRadius: 16,
-        border: "1px solid #cbd5e1",
+        border: "1px solid #D5E3F5",
         background: "white",
         fontSize: 16,
         WebkitAppearance: "none",
@@ -397,7 +398,7 @@ function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
         minHeight: 100,
         padding: "12px 14px",
         borderRadius: 16,
-        border: "1px solid #cbd5e1",
+        border: "1px solid #D5E3F5",
         background: "white",
         resize: "vertical",
         fontSize: 16,
@@ -1540,15 +1541,15 @@ const getAttendanceStatusStyles = (
 
   if (status === "absent") {
     return {
-      background: active ? "#dc2626" : "#fef2f2",
+      background: active ? "#C92736" : "#fef2f2",
       color: active ? "white" : "#991b1b",
-      border: active ? "1px solid #dc2626" : "1px solid #fca5a5",
+      border: active ? "1px solid #C92736" : "1px solid #fca5a5",
     };
   }
 
   return {
     background: active ? "#eab308" : "#fefce8",
-    color: active ? "#111827" : "#a16207",
+    color: active ? "#17447E" : "#a16207",
     border: active ? "1px solid #eab308" : "1px solid #fde68a",
   };
 };
@@ -1640,6 +1641,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
   
   return (
     <main
+  className="straca-app"
   style={{
     maxWidth: 1200,
     margin: "0 auto",
@@ -1652,7 +1654,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
   <div
     style={{
       marginBottom: 24,
-      background: "#dc2626",
+      background: "#C92736",
       color: "white",
       borderRadius: 24,
       padding: isMobile ? 14 : 16,
@@ -1768,7 +1770,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
 )}
       
       <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <Card>
+        <Card className="straca-app-hero">
   <div style={{ padding: 24 }}>
     <div>
       <div
@@ -1783,16 +1785,16 @@ const copyWhatsAppEventText = async (event: EventItem) => {
           src="/logo-stracaganass.png"
           alt="Stracaganass"
           style={{
-            height: isMobile ? 28 : 34,
+            height: isMobile ? 42 : 54,
             width: "auto",
           }}
         />
 
         <span
           style={{
-            fontSize: isMobile ? 26 : 32,
+            fontSize: isMobile ? 32 : 42,
             fontWeight: 800,
-            color: "#0f172a",
+            color: "#17447E",
           }}
         >
           StracAPP
@@ -1814,10 +1816,10 @@ const copyWhatsAppEventText = async (event: EventItem) => {
         style={{
           fontSize: 18,
           fontWeight: 700,
-          color: "#1e3a8a",
+          color: "#17447E",
         }}
       >
-        Stracaganass Guggen Band
+        STRACAGANASS GUGGEN “GANG”
       </div>
 
       <div
@@ -1827,7 +1829,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
           marginTop: 4,
         }}
       >
-        Le informazioni a portata di mano
+        BELLINZONA · DAL 1981
       </div>
     </div>
   </div>
@@ -1935,7 +1937,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
 </motion.section>
       
       {error ? (
-        <div style={{ marginTop: 16, color: "#b91c1c", background: "#fef2f2", border: "1px solid #fecaca", padding: 14, borderRadius: 16 }}>
+        <div style={{ marginTop: 16, color: "#C92736", background: "#fef2f2", border: "1px solid #fecaca", padding: 14, borderRadius: 16 }}>
           {error}
         </div>
       ) : null}
@@ -1973,7 +1975,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
           <div
             style={{
               background: "white",
-              border: "1px solid #bae6fd",
+              border: "1px solid #D5E3F5",
               borderRadius: 16,
               padding: 10,
               display: "flex",
@@ -1981,11 +1983,11 @@ const copyWhatsAppEventText = async (event: EventItem) => {
               justifyContent: "center",
             }}
           >
-            <Smartphone size={20} color="#0369a1" />
+            <Smartphone size={20} color="#17447E" />
           </div>
 
           <div>
-            <div style={{ fontWeight: 700, color: "#0f172a" }}>
+            <div style={{ fontWeight: 700, color: "#17447E" }}>
               Installa StracAPP
             </div>
 
@@ -2110,7 +2112,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
           </div>
 
           <div>
-            <div style={{ fontWeight: 700, color: "#0f172a" }}>
+            <div style={{ fontWeight: 700, color: "#17447E" }}>
               {todayBirthdays.length === 1
                 ? `Buon compleanno ${todayBirthdays[0].name}!`
                 : `Buon compleanno ${todayBirthdays
@@ -2130,8 +2132,8 @@ const copyWhatsAppEventText = async (event: EventItem) => {
           
          <section
   style={{
-    background: "#f8fafc",
-    border: "1px solid #e2e8f0",
+    background: "#EAF3FF",
+    border: "1px solid #DCE7F4",
     borderRadius: 24,
     padding: isMobile ? 16 : 20,
   }}
@@ -2140,14 +2142,14 @@ const copyWhatsAppEventText = async (event: EventItem) => {
   <h2
   style={{
     margin: 0,
-    fontSize: 32,
+    fontSize: isMobile ? 27 : 34,
     display: "flex",
     alignItems: "center",
     gap: 8,
-    color: "#0f172a"
+    color: "#17447E"
   }}
 >
-  <ChevronRight size={22} color="#1e3a8a" />
+  <ChevronRight size={22} color="#17447E" />
   Info alert
  {hasNewNews ? (
   <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -2156,7 +2158,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
         width: 14,
         height: 14,
         borderRadius: "50%",
-        background: "#dc2626",
+        background: "#C92736",
         display: "inline-block",
       }}
     />
@@ -2164,7 +2166,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
       style={{
         fontSize: 11,
         fontWeight: 600,
-        color: "#dc2626",
+        color: "#C92736",
         letterSpacing: 0.5,
       }}
     >
@@ -2192,7 +2194,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
   <div style={{ display: "grid", gap: 8 }}>
     <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-      <div style={{ fontSize: 12, textTransform: "uppercase", color: "#0369a1", fontWeight: 700 }}>
+      <div style={{ fontSize: 12, textTransform: "uppercase", color: "#17447E", fontWeight: 700 }}>
         News
       </div>
 
@@ -2201,7 +2203,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
     style={{
       fontSize: 11,
       fontWeight: 700,
-      color: "#b91c1c",
+      color: "#C92736",
       background: "#fee2e2",
       borderRadius: 999,
       padding: "4px 8px",
@@ -2214,7 +2216,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
 
     <div style={{ fontSize: 22, fontWeight: 800 }}>{item.title}</div>
   </div>
-                      <div style={{ border: "1px solid #bae6fd", borderRadius: 999, padding: "6px 10px", height: "fit-content", color: "#0369a1" }}>
+                      <div style={{ border: "1px solid #D5E3F5", borderRadius: 999, padding: "6px 10px", height: "fit-content", color: "#17447E" }}>
                         {formatDate(item.date)}
                       </div>
                     </div>
@@ -2235,8 +2237,8 @@ const copyWhatsAppEventText = async (event: EventItem) => {
           
           <section
   style={{
-    background: "#f8fafc",
-    border: "1px solid #e2e8f0",
+    background: "#EAF3FF",
+    border: "1px solid #DCE7F4",
     borderRadius: 24,
     padding: isMobile ? 16 : 20,
   }}
@@ -2250,10 +2252,10 @@ const copyWhatsAppEventText = async (event: EventItem) => {
     display: "flex",
     alignItems: "center",
     gap: 8,
-    color: "#0f172a",
+    color: "#17447E",
   }}
 >
-  <ChevronRight size={22} color="#1e3a8a" />
+  <ChevronRight size={22} color="#17447E" />
   Eventi
  {hasNewEvents ? (
   <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -2262,7 +2264,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
         width: 14,
         height: 14,
         borderRadius: "50%",
-        background: "#dc2626",
+        background: "#C92736",
         display: "inline-block",
       }}
     />
@@ -2270,7 +2272,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
       style={{
         fontSize: 11,
         fontWeight: 600,
-        color: "#dc2626",
+        color: "#C92736",
         letterSpacing: 0.5,
       }}
     >
@@ -2303,9 +2305,9 @@ const copyWhatsAppEventText = async (event: EventItem) => {
             padding: 20,
             display: "grid",
             gap: 10,
-            border: displayedEvents[0]?.id === item.id ? "2px solid #93c5fd" : "none",
+            border: displayedEvents[0]?.id === item.id ? "2px solid #FFD647" : "none",
 borderRadius: 20,
-background: displayedEvents[0]?.id === item.id ? "#eff6ff" : "white",
+background: displayedEvents[0]?.id === item.id ? "#FFF5CE" : "white",
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
@@ -2315,7 +2317,7 @@ background: displayedEvents[0]?.id === item.id ? "#eff6ff" : "white",
                   style={{
                     fontSize: 12,
                     textTransform: "uppercase",
-                    color: "#0369a1",
+                    color: "#17447E",
                     fontWeight: 700,
                   }}
                 >
@@ -2327,8 +2329,8 @@ background: displayedEvents[0]?.id === item.id ? "#eff6ff" : "white",
     style={{
       fontSize: 11,
       fontWeight: 700,
-      color: "#1d4ed8",
-      background: "#dbeafe",
+      color: "#17447E",
+      background: "#EAF3FF",
       borderRadius: 999,
       padding: "4px 8px",
     }}
@@ -2344,8 +2346,8 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     style={{
       fontSize: 11,
       fontWeight: 700,
-      color: "#1d4ed8",
-      background: "#dbeafe",
+      color: "#17447E",
+      background: "#EAF3FF",
       borderRadius: 999,
       padding: "4px 8px",
     }}
@@ -2359,7 +2361,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
                     style={{
                       fontSize: 11,
                       fontWeight: 700,
-                      color: "#b91c1c",
+                      color: "#C92736",
                       background: "#fee2e2",
                       borderRadius: 999,
                       padding: "4px 8px",
@@ -2376,7 +2378,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
             {item.time ? (
               <div
                 style={{
-                  background: "#fef3c7",
+                  background: "#FFF5CE",
                   color: "#92400e",
                   borderRadius: 999,
                   padding: "6px 10px",
@@ -2400,12 +2402,18 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     style={{
       marginLeft: 6,
       fontSize: 13,
-      color: "#0369a1",
+      color: "#17447E",
       fontWeight: 600,
-      textDecoration: "none"
+      textDecoration: "none",
+      background: "#EAF3FF",
+      borderRadius: 100,
+      padding: "7px 12px",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 5
     }}
   >
-    Aggiungi al calendario
+    <Calendar size={14} /> Aggiungi al calendario
   </a>
 </div>
 
@@ -2422,12 +2430,18 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       style={{
         marginLeft: 6,
         fontSize: 13,
-        color: "#0369a1",
+        color: "#17447E",
         fontWeight: 600,
-        textDecoration: "none"
+        textDecoration: "none",
+        background: "#EAF3FF",
+        borderRadius: 100,
+        padding: "7px 12px",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 5
       }}
     >
-      Apri mappa
+      <MapPin size={14} /> Apri mappa
     </a>
   ) : null}
 </div>
@@ -2464,7 +2478,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
         cursor: "pointer",
         fontSize: 16,
         fontWeight: 700,
-        color: "#0f172a",
+        color: "#17447E",
         display: "flex",
         alignItems: "center",
         gap: 6,
@@ -2486,8 +2500,8 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
 
           <section
   style={{
-    background: "#f8fafc",
-    border: "1px solid #e2e8f0",
+    background: "#EAF3FF",
+    border: "1px solid #DCE7F4",
     borderRadius: 24,
     padding: isMobile ? 16 : 20,
   }}
@@ -2496,14 +2510,14 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
   <h2
     style={{
       margin: 0,
-      fontSize: 32,
+      fontSize: isMobile ? 27 : 34,
       display: "flex",
       alignItems: "center",
       gap: 8,
-      color: "#0f172a"
+      color: "#17447E"
     }}
   >
-    <ChevronRight size={22} color="#1e3a8a" />
+    <ChevronRight size={22} color="#17447E" />
   Links
   </h2>
 </div>
@@ -2529,7 +2543,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
     
     {/* ICONA DINAMICA */}
-    {link.id === "site" && <Globe size={18} color="#0369a1" />}
+    {link.id === "site" && <Globe size={18} color="#17447E" />}
     {link.id === "facebook" && <Facebook size={18} color="#1877F2" />}
     {link.id === "instagram" && <Instagram size={18} color="#E1306C" />}
     {link.id === "whatsapp" && <MessageCircle size={18} color="#25D366" />}
@@ -2542,7 +2556,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     </div>
   </div>
 
-  <ExternalLink size={16} color="#0369a1" />
+  <ExternalLink size={16} color="#17447E" />
 </div>
                   </Card>
                 </a>
@@ -2585,7 +2599,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
         </div>
 
         <div>
-          <div style={{ fontWeight: 700, color: "#0f172a" }}>
+          <div style={{ fontWeight: 700, color: "#17447E" }}>
             Status delle notifiche push
           </div>
           <div style={{ color: "#64748b", fontSize: 14 }}>
@@ -2647,7 +2661,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                color: browserPermissionGranted ? "#15803d" : "#b91c1c",
+                color: browserPermissionGranted ? "#15803d" : "#C92736",
               }}
             >
               {browserPermissionGranted ? <CheckCircle size={14} /> : <XCircle size={14} />}
@@ -2659,7 +2673,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                color: deviceRegistered ? "#15803d" : "#b91c1c",
+                color: deviceRegistered ? "#15803d" : "#C92736",
               }}
             >
               {deviceRegistered ? <CheckCircle size={14} /> : <XCircle size={14} />}
@@ -2671,7 +2685,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                color: subscriptionActive ? "#15803d" : "#b91c1c",
+                color: subscriptionActive ? "#15803d" : "#C92736",
               }}
             >
               {subscriptionActive ? <CheckCircle size={14} /> : <XCircle size={14} />}
@@ -2705,7 +2719,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
   <div
     style={{
       padding: 24,
-      background: "#0f172a",
+      background: "#17447E",
       color: "white",
       borderRadius: 24,
     }}
@@ -2745,16 +2759,16 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
           <div style={{ fontWeight: 700, color: "white" }}>
             Area soci
           </div>
-          <div style={{ color: "#cbd5e1", fontSize: 14 }}>
+          <div style={{ color: "#D5E3F5", fontSize: 14 }}>
             Effettua il login
           </div>
         </div>
       </div>
 
       {membersAreaOpen ? (
-        <ChevronUp size={18} color="#cbd5e1" />
+        <ChevronUp size={18} color="#D5E3F5" />
       ) : (
-        <ChevronDown size={18} color="#cbd5e1" />
+        <ChevronDown size={18} color="#D5E3F5" />
       )}
     </button>
 
@@ -2762,7 +2776,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       <div style={{ marginTop: 16 }}>
         {!memberLoggedIn ? (
           <div style={{ display: "grid", gap: 12 }}>
-            <p style={{ color: "#cbd5e1", margin: 0 }}>
+            <p style={{ color: "#D5E3F5", margin: 0 }}>
             
             </p>
 
@@ -2842,7 +2856,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
             </div>
 
             <div style={{ display: "grid", gap: 10 }}>
-  <div style={{ color: "#cbd5e1", fontSize: 14 }}>
+  <div style={{ color: "#D5E3F5", fontSize: 14 }}>
     
   </div>
 
@@ -2884,7 +2898,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     <div style={{ fontWeight: 700, color: "white" }}>Presenze eventi</div>
 
     {adminUpcomingEvents.length === 0 ? (
-      <div style={{ color: "#cbd5e1", fontSize: 14 }}>
+      <div style={{ color: "#D5E3F5", fontSize: 14 }}>
         Nessun evento disponibile.
       </div>
     ) : (
@@ -2911,7 +2925,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
           >
             <div>
               <div style={{ fontWeight: 700, color: "white" }}>{event.title}</div>
-              <div style={{ fontSize: 13, color: "#cbd5e1", marginTop: 4 }}>
+              <div style={{ fontSize: 13, color: "#D5E3F5", marginTop: 4 }}>
                 {formatDate(event.date)}
                 {event.time ? ` • ${event.time}` : ""}
               </div>
@@ -3098,7 +3112,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
                   cursor: "pointer",
                   fontSize: 13,
                   fontWeight: 600,
-                  color: "#e2e8f0",
+                  color: "#DCE7F4",
                   display: "flex",
                   alignItems: "center",
                   gap: 4,
@@ -3122,7 +3136,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
                 style={{
                   marginTop: 4,
                   fontSize: 13,
-                  color: "#cbd5e1",
+                  color: "#D5E3F5",
                   display: "grid",
                   gap: 6,
                   background: "rgba(255,255,255,0.04)",
@@ -3278,12 +3292,12 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
               <div style={{ fontWeight: 700, color: "white" }}>
                 Spartiti e materiale
               </div>
-              <div style={{ fontSize: 13, color: "#cbd5e1" }}>
+              <div style={{ fontSize: 13, color: "#D5E3F5" }}>
                 Visualizza documenti
               </div>
             </div>
 
-            <ExternalLink size={16} color="#cbd5e1" />
+            <ExternalLink size={16} color="#D5E3F5" />
           </div>
         </a>
 
@@ -3308,12 +3322,12 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
               <div style={{ fontWeight: 700, color: "white" }}>
                 Foto e video soci
               </div>
-              <div style={{ fontSize: 13, color: "#cbd5e1" }}>
+              <div style={{ fontSize: 13, color: "#D5E3F5" }}>
                 Carica contenuti
               </div>
             </div>
 
-            <ExternalLink size={16} color="#cbd5e1" />
+            <ExternalLink size={16} color="#D5E3F5" />
           </div>
         </a>
         <a
@@ -3337,12 +3351,12 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       <div style={{ fontWeight: 700, color: "white" }}>
         Materiale ricerca sponsor
       </div>
-      <div style={{ fontSize: 13, color: "#cbd5e1" }}>
+      <div style={{ fontSize: 13, color: "#D5E3F5" }}>
         Visualizza documenti
       </div>
     </div>
 
-    <ExternalLink size={16} color="#cbd5e1" />
+    <ExternalLink size={16} color="#D5E3F5" />
   </div>
 </a>
       </div>
@@ -3360,7 +3374,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
   <div
     style={{
       padding: 24,
-      background: "#0f172a",
+      background: "#17447E",
       color: "white",
       borderRadius: 24,
     }}
@@ -3400,16 +3414,16 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       <div style={{ fontWeight: 700, color: "white" }}>
         Area amministratore
       </div>
-      <div style={{ color: "#cbd5e1", fontSize: 14 }}>
+      <div style={{ color: "#D5E3F5", fontSize: 14 }}>
         Effettua il login
       </div>
     </div>
   </div>
 
   {adminPanelOpen ? (
-    <ChevronUp size={18} color="#cbd5e1" />
+    <ChevronUp size={18} color="#D5E3F5" />
   ) : (
-    <ChevronDown size={18} color="#cbd5e1" />
+    <ChevronDown size={18} color="#D5E3F5" />
   )}
 </button>
 
@@ -3417,7 +3431,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       <div style={{ marginTop: 16 }}>
         {!admin ? (
           <div style={{ display: "grid", gap: 12 }}>
-            <p style={{ color: "#cbd5e1", margin: 0 }}>
+            <p style={{ color: "#D5E3F5", margin: 0 }}>
               
             </p>
             <Field label="Password amministratore">
@@ -3522,7 +3536,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       </div>
 
       {adminUpcomingEvents.length === 0 ? (
-  <div style={{ color: "#cbd5e1", fontSize: 14 }}>
+  <div style={{ color: "#D5E3F5", fontSize: 14 }}>
     Nessun evento disponibile.
   </div>
 ) : (
@@ -3552,7 +3566,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
 >
   <div>
     <div style={{ fontWeight: 700, color: "white" }}>{event.title}</div>
-    <div style={{ fontSize: 13, color: "#cbd5e1", marginTop: 4 }}>
+    <div style={{ fontSize: 13, color: "#D5E3F5", marginTop: 4 }}>
       {formatDate(event.date)}{event.time ? ` • ${event.time}` : ""}
     </div>
   </div>
@@ -3580,7 +3594,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       borderRadius: 8,
     }}
   >
-    <Pencil size={15} color="#cbd5e1" />
+    <Pencil size={15} color="#D5E3F5" />
   </button>
 
   <button
@@ -3728,7 +3742,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
                     textAlign: "center",
                   }}
                 >
-                  <div style={{ fontSize: 11, color: "#cbd5e1", textTransform: "uppercase" }}>
+                  <div style={{ fontSize: 11, color: "#D5E3F5", textTransform: "uppercase" }}>
                     Totale
                   </div>
                   <div style={{ fontWeight: 800, fontSize: 18 }}>{counts.total}</div>
@@ -3810,7 +3824,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
                           {status === "maybe" && "Forse"}
                         </div>
 
-                        <div style={{ fontSize: 13, color: "#e2e8f0", lineHeight: 1.5 }}>
+                        <div style={{ fontSize: 13, color: "#DCE7F4", lineHeight: 1.5 }}>
                           {items.map((item) => item.name).join(", ")}
                         </div>
                       </div>
@@ -3818,7 +3832,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
                   })}
                 </div>
               ) : (
-                <div style={{ fontSize: 13, color: "#cbd5e1" }}>
+                <div style={{ fontSize: 13, color: "#D5E3F5" }}>
                   Nessuna risposta registrata.
                 </div>
               )}
@@ -3953,7 +3967,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     position: "fixed",
     bottom: 40,
     right: 20,
-    background: "#0284c7",
+    background: "#17447E",
     color: "white",
     padding: 14,
     borderRadius: "50%",

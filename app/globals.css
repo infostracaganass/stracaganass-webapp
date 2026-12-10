@@ -1,12 +1,12 @@
 :root {
-  --background: #f8fcff;
-  --foreground: #0f172a;
-  --sky: #7dd3fc;
-  --sky-dark: #0284c7;
-  --amber: #facc15;
-  --amber-soft: #fef3c7;
+  --background: #F7FAFF;
+  --foreground: #17447E;
+  --sky: #EAF3FF;
+  --sky-dark: #17447E;
+  --amber: #FFD647;
+  --amber-soft: #FFF5CE;
   --white: #ffffff;
-  --border: #e2e8f0;
+  --border: #DCE7F4;
   --muted: #64748b;
   --card-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
 }
@@ -31,7 +31,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 55%, #fffbeb 100%);
+  background: #ffffff;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -56,3 +56,15 @@ ul {
   margin: 10px 0 0 20px;
   padding: 0;
 }
+
+/* Straca Corporate — presentation only */
+.straca-app { padding-bottom: 100px !important; }
+.straca-app .straca-card { min-width: 0; overflow-wrap: anywhere; }
+.straca-app .straca-app-hero { background: linear-gradient(115deg, #fff 65%, #FFF5CE 100%) !important; border-top: 5px solid #FFD647 !important; }
+.straca-app .straca-button { transition: box-shadow .15s ease, filter .15s ease; min-height: 44px; }
+.straca-app .straca-button:not(:disabled):hover { filter: brightness(.96); box-shadow: 0 3px 12px rgba(23,68,126,.10); }
+.straca-app button:focus-visible, .straca-app a:focus-visible, .straca-app input:focus-visible, .straca-app textarea:focus-visible { outline: 3px solid #FFD647; outline-offset: 3px; }
+.straca-app section h2 { letter-spacing: -.035em; line-height: 1.15; }
+.straca-app input, .straca-app textarea { color: #17447E; }
+@media (max-width: 600px) { .straca-app .straca-app-hero > div { padding: 18px !important; } .straca-app .straca-app-hero > div span { letter-spacing: -.035em; } }
+@media (prefers-reduced-motion: reduce) { .straca-app .straca-button { transition: none; } }
