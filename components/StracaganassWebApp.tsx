@@ -3588,9 +3588,85 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
   </div>
 </Card></div>
       <div className="v3-screen" hidden={appScreen !== "more"}>
-        <h1>Altro</h1>
-        <button type="button" className="v3-list-row" onClick={() => navigateApp("admin")}><ShieldCheck size={22}/><span className="v3-row-text"><strong>Area amministratore</strong><small>Accesso riservato</small></span><ChevronRight size={18}/></button>
-                            <Card>
+        <section
+  style={{
+    background: "#EAF3FF",
+    border: "1px solid #DCE7F4",
+    borderRadius: 24,
+    padding: isMobile ? 16 : 20,
+  }}
+>
+            <div style={{ marginBottom: 12 }}>
+  <h2
+    style={{
+      margin: 0,
+      fontSize: isMobile ? 24 : 30,
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      color: "#17447E"
+    }}
+  >
+    <ChevronRight size={22} color="#17447E" />
+  Link e contatti
+  </h2>
+</div>
+           <div
+  style={{
+    display: "grid",
+    gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
+    gap: 16,
+  }}
+>
+              {config.links.map((link) => (
+                <a href={link.url} target="_blank" rel="noreferrer" key={link.id}>
+                  <Card>
+                    <div
+  style={{
+    padding: isMobile ? 14 : 20,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  }}
+>
+  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+    
+    {/* ICONA DINAMICA */}
+    {link.id === "site" && <Globe size={18} color="#17447E" />}
+    {link.id === "facebook" && <Facebook size={18} color="#1877F2" />}
+    {link.id === "instagram" && <Instagram size={18} color="#E1306C" />}
+    {link.id === "whatsapp" && <MessageCircle size={18} color="#25D366" />}
+
+    <div>
+      <div style={{ fontWeight: 500 }}>{link.label}</div>
+      <div style={{ fontSize: 14, color: "#64748b" }}>
+        Apri collegamento
+      </div>
+    </div>
+  </div>
+
+  <ExternalLink size={16} color="#17447E" />
+</div>
+                  </Card>
+                </a>
+              ))}
+              <a href="mailto:sabrina.mottini@hotmail.com">
+                  <Card>
+                    <div style={{padding:isMobile ? 14 : 20,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
+                      <div style={{display:"flex",alignItems:"center",gap:10,minWidth:0}}>
+                        <Mail size={18} color="#17447E" style={{flexShrink:0}}/>
+                        <div><div style={{fontWeight:500}}>Contattaci</div><div style={{fontSize:14,color:"#64748b"}}>Scrivici un'email</div></div>
+                      </div>
+                      <ExternalLink size={16} color="#17447E" style={{flexShrink:0}}/>
+                    </div>
+                  </Card>
+                </a>
+            </div>
+          </section>
+        <section style={{display:"grid",gap:12,minWidth:0}}>
+          <h2 style={{display:"flex",alignItems:"center",gap:8,color:"#17447E",fontWeight:600,margin:"0 0 4px",fontSize:isMobile ? 24 : 30}}><ChevronRight size={22}/> Altro</h2>
+          <Card>
   <div style={{ padding: isMobile ? 16 : 24 }}>
     <button
       onClick={() => setNotificationsPanelOpen((value) => !value)}
@@ -3738,7 +3814,8 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     ) : null}
   </div>
 </Card>
-                  {!appInstalled ? (
+          <Card><div style={{padding:isMobile ? 16 : 24}}><button type="button" onClick={() => navigateApp("admin")} style={{width:"100%",background:"transparent",border:0,padding:0,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,textAlign:"left",color:"#17447E"}}><span style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><span style={{display:"flex",alignItems:"center",justifyContent:"center",padding:10,border:"1px solid #DCE7F4",borderRadius:16,flexShrink:0}}><ShieldCheck size={18}/></span><span><span style={{display:"block",fontWeight:500}}>Area amministratore</span><span style={{display:"block",fontSize:14,color:"#64748b"}}>Accesso riservato</span></span></span><ChevronRight size={18} color="#64748b" style={{flexShrink:0}}/></button></div></Card>
+          {!appInstalled ? (
   <Card>
     <div style={{ padding: isMobile ? 16 : 24 }}>
       <button
@@ -3864,72 +3941,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     </div>
   </Card>
 ) : null}
-                  <section
-  style={{
-    background: "#EAF3FF",
-    border: "1px solid #DCE7F4",
-    borderRadius: 24,
-    padding: isMobile ? 16 : 20,
-  }}
->
-            <div style={{ marginBottom: 12 }}>
-  <h2
-    style={{
-      margin: 0,
-      fontSize: isMobile ? 24 : 30,
-      display: "flex",
-      alignItems: "center",
-      gap: 8,
-      color: "#17447E"
-    }}
-  >
-    <ChevronRight size={22} color="#17447E" />
-  Links
-  </h2>
-</div>
-           <div
-  style={{
-    display: "grid",
-    gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
-    gap: 16,
-  }}
->
-              {config.links.map((link) => (
-                <a href={link.url} target="_blank" rel="noreferrer" key={link.id}>
-                  <Card>
-                    <div
-  style={{
-    padding: isMobile ? 14 : 20,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  }}
->
-  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-    
-    {/* ICONA DINAMICA */}
-    {link.id === "site" && <Globe size={18} color="#17447E" />}
-    {link.id === "facebook" && <Facebook size={18} color="#1877F2" />}
-    {link.id === "instagram" && <Instagram size={18} color="#E1306C" />}
-    {link.id === "whatsapp" && <MessageCircle size={18} color="#25D366" />}
-
-    <div>
-      <div style={{ fontWeight: 600 }}>{link.label}</div>
-      <div style={{ fontSize: 14, color: "#64748b" }}>
-        Apri collegamento
-      </div>
-    </div>
-  </div>
-
-  <ExternalLink size={16} color="#17447E" />
-</div>
-                  </Card>
-                </a>
-              ))}
-            </div>
-          </section>
-        <a className="v3-list-row" href="mailto:sabrina.mottini@hotmail.com"><Mail size={21}/><span className="v3-row-text">Contattaci</span><ChevronRight size={18}/></a>
+        </section>
       </div>
       <nav className="v3-nav" aria-label="Navigazione principale">
         <div>{navigation.map(({key,label,Icon}) => <button type="button" key={key} aria-current={appScreen === key || (key === "more" && appScreen === "admin") ? "page" : undefined} onClick={() => navigateApp(key)}><Icon size={22}/><span>{label}</span></button>)}</div>
