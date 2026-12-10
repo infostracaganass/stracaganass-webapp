@@ -1791,8 +1791,19 @@ const copyWhatsAppEventText = async (event: EventItem) => {
     </div>
   </div>
 )}
-        <div className="v3-intro"><span>LA GUGGEN SIMPATICA</span><h1>La Straca, in tasca.</h1></div>
-                  {todayBirthdays.length > 0 ? (
+        <div className="v3-intro">
+          <span>LA GUGGEN SIMPATICA</span>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,marginTop:5}}>
+            <h1 style={{margin:0,fontSize:"clamp(20px,6vw,38px)",minWidth:0}}>La Straca, in tasca.</h1>
+            <div aria-label="Seguici sui social" style={{display:"flex",alignItems:"center",gap:5,flexShrink:0}}>
+              {([{id:"instagram",label:"Instagram",Icon:Instagram},{id:"facebook",label:"Facebook",Icon:Facebook}] as const).map(({id,label,Icon}) => {
+                const link = config.links.find(item => item.id === id);
+                return link ? <a key={id} href={link.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:34,height:34,flex:"0 0 34px",borderRadius:9,background:"#EAF3FF",color:"#17447E",textDecoration:"none"}}><Icon size={18} strokeWidth={1.8}/></a> : null;
+              })}
+            </div>
+          </div>
+        </div>
+        {todayBirthdays.length > 0 ? (
   <Card>
     <div style={{ padding: isMobile ? 16 : 24 }}>
       <div
