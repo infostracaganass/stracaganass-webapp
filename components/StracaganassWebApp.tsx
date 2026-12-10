@@ -5,6 +5,9 @@ import OneSignal from "react-onesignal";
 import { motion } from "framer-motion";
 import {
   Bell,
+  Home,
+  Menu,
+  UserRound,
   ChevronRight,
   Calendar,
   CheckCircle,
@@ -497,6 +500,7 @@ function getTodayBirthdays() {
 }
 
 export default function StracaganassWebApp() {
+  const [appScreen, setAppScreen] = useState<"home" | "agenda" | "news" | "members" | "admin" | "more">("home");
   const [config, setConfig] = useState<Config>(DEFAULT_CONFIG);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [browserPermissionGranted, setBrowserPermissionGranted] = useState(false);
@@ -677,7 +681,7 @@ useEffect(() => {
   return () => {
     window.removeEventListener("resize", updateSponsorScrollDistance);
   };
-}, [sponsorLogos, isMobile]);
+}, [sponsorLogos, isMobile, appScreen]);
   
 useEffect(() => {
   const checkPushStatus = async () => {
@@ -1639,18 +1643,37 @@ const copyWhatsAppEventText = async (event: EventItem) => {
   }
 };
   
+  const navigateApp = (screen: typeof appScreen) => {
+    setAppScreen(screen);
+    if (screen === "members") setMembersAreaOpen(true);
+    if (screen === "admin") setAdminPanelOpen(true);
+    if (screen === "agenda") setShowAllEvents(true);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+  const nextEvent = upcomingEvents[0];
+  const navigation = [
+    { key: "home", label: "Home", Icon: Home },
+    { key: "agenda", label: "Agenda", Icon: Calendar },
+    { key: "news", label: "News", Icon: Newspaper },
+    { key: "members", label: "Soci", Icon: UserRound },
+    { key: "more", label: "Altro", Icon: Menu },
+  ] as const;
   return (
-    <main
-  className="straca-app"
-  style={{
-    maxWidth: 1200,
-    margin: "0 auto",
-    padding: isMobile ? 14 : 24,
-    width: "100%",
-  }}
->
-
-{ENABLE_TOP_ALERT_BANNER && showTopAlertBanner && (
+    <main className="straca-app straca-v3">
+      <header className="v3-header">
+        <button type="button" className="v3-brand" onClick={() => navigateApp("home")}>
+          <img src="/logo-stracaganass.png" alt="" />
+          <span><strong>StracAPP</strong><small>STRACAGANASS · DAL 1981</small></span>
+        </button>
+        <button type="button" className="v3-icon-button" aria-label="Notifiche" onClick={() => { setNotificationsPanelOpen(true); navigateApp("more"); }}><Bell size={21} /></button>
+      </header>
+            {error ? (
+        <div style={{ marginTop: 16, color: "#C92736", background: "#fef2f2", border: "1px solid #fecaca", padding: 14, borderRadius: 16 }}>
+          {error}
+        </div>
+      ) : null}
+      <div className="v3-screen" hidden={appScreen !== "home"}>
+        {ENABLE_TOP_ALERT_BANNER && showTopAlertBanner && (
   <div
     style={{
       marginBottom: 24,
@@ -1768,75 +1791,78 @@ const copyWhatsAppEventText = async (event: EventItem) => {
     </div>
   </div>
 )}
-      
-      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <Card className="straca-app-hero">
-  <div style={{ padding: isMobile ? 16 : 24 }}>
-    <div>
+        <div className="v3-intro"><span>LA GUGGEN SIMPATICA</span><h1>La Straca, in tasca.</h1></div>
+                  {todayBirthdays.length > 0 ? (
+  <Card>
+    <div style={{ padding: isMobile ? 16 : 24 }}>
       <div
         style={{
+          width: "100%",
+          background: "transparent",
+          border: "none",
+          padding: 0,
           display: "flex",
           alignItems: "center",
-          gap: 10,
-          marginBottom: 6,
+          justifyContent: "space-between",
+          gap: 16,
+          textAlign: "left",
         }}
       >
-        <img
-          src="/logo-stracaganass.png"
-          alt="Stracaganass"
-          style={{
-            height: isMobile ? 42 : 54,
-            width: "auto",
-          }}
-        />
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div
+            style={{
+              background: "white",
+              border: "1px solid #fde68a",
+              borderRadius: 16,
+              padding: 10,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <PartyPopper size={18} color="#d97706" />
+          </div>
 
-        <span
-          style={{
-            fontSize: isMobile ? 32 : 42,
-            fontWeight: 600,
-            color: "#17447E",
-          }}
-        >
-          StracAPP
-        </span>
-      </div>
+          <div>
+            <div style={{ fontWeight: 500, color: "#17447E" }}>
+              {todayBirthdays.length === 1
+                ? `Buon compleanno ${todayBirthdays[0].name}!`
+                : `Buon compleanno ${todayBirthdays
+                    .map((item) => item.name)
+                    .join(", ")}!`}
+            </div>
 
-      <div
-        style={{
-          fontSize: 14,
-          color: "#64748b",
-          fontWeight: 600,
-          marginBottom: 8,
-        }}
-      >
-        
-      </div>
-
-      <div
-        style={{
-          fontSize: 18,
-          fontWeight: 500,
-          color: "#17447E",
-        }}
-      >
-        STRACAGANASS GUGGEN “GANG”
-      </div>
-
-      <div
-        style={{
-          fontSize: 14,
-          color: "#475569",
-          marginTop: 4,
-        }}
-      >
-        BELLINZONA · DAL 1981
+            <div style={{ color: "#64748b", fontSize: 14 }}>
+              Tantissimi auguri dalla Straca
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</Card>
-      </motion.section>
-
-<motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+  </Card>
+) : null}
+        <div className="v3-next">
+          <div className="v3-kicker">{nextEvent && isToday(nextEvent.date) ? "OGGI" : "PROSSIMO APPUNTAMENTO"}</div>
+          {bootLoading ? <p>Caricamento eventi...</p> : nextEvent ? <>
+            <h2>{nextEvent.title}</h2>
+            <div className="v3-meta"><Calendar size={17} /><span>{formatDate(nextEvent.date)}{nextEvent.time ? " · " + nextEvent.time : ""}</span></div>
+            <div className="v3-meta"><MapPin size={17} /><span>{nextEvent.place || "Da confermare"}</span></div>
+            {nextEvent.description && <p>{nextEvent.description}</p>}
+            <div className="v3-actions">
+              {nextEvent.place && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nextEvent.place)}`} target="_blank" rel="noreferrer"><MapPin size={16} /> Mappa</a>}
+              <a href={buildCalendarLink(nextEvent)} target="_blank" rel="noreferrer"><Calendar size={16} /> Calendario</a>
+            </div>
+          </> : <p>Nessun evento disponibile.</p>}
+        </div>
+        <div className="v3-section-title"><h2>Prossime uscite</h2><button type="button" onClick={() => navigateApp("agenda")}>Tutte <ChevronRight size={16}/></button></div>
+        <div className="v3-list">
+          {upcomingEvents.slice(1,4).map(item => <button type="button" className="v3-list-row" key={item.id} onClick={() => navigateApp("agenda")}><span className="v3-date-chip"><strong>{item.date.slice(8,10)}</strong><small>{new Intl.DateTimeFormat("it-CH",{month:"short",timeZone:"UTC"}).format(new Date(item.date+"T12:00:00Z")).toUpperCase()}</small></span><span className="v3-row-text"><strong>{item.title}</strong><small>{item.place || "Da confermare"}</small></span><ChevronRight size={18}/></button>)}
+          {!bootLoading && upcomingEvents.length <= 1 && <p className="v3-muted">Nessun altro appuntamento in programma.</p>}
+        </div>
+        <div className="v3-section-title"><h2>Info alert</h2><button type="button" onClick={() => navigateApp("news")}>Tutte <ChevronRight size={16}/></button></div>
+        {news.length ? <button type="button" className="v3-list-row v3-news-preview" onClick={() => navigateApp("news")}><Newspaper size={22}/><span className="v3-row-text"><strong>{news[0].title}</strong><small>{formatDate(news[0].date)}</small></span><ChevronRight size={18}/></button> : <p className="v3-muted">Nessuna news disponibile.</p>}
+        <div className="v3-section-title"><h2>Chi ci sostiene</h2></div>
+        <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
   <div style={{ marginTop: 24 }}>
     <Card>
       <div
@@ -1935,309 +1961,8 @@ const copyWhatsAppEventText = async (event: EventItem) => {
     </Card>
   </div>
 </motion.section>
-      
-      {error ? (
-        <div style={{ marginTop: 16, color: "#C92736", background: "#fef2f2", border: "1px solid #fecaca", padding: 14, borderRadius: 16 }}>
-          {error}
-        </div>
-      ) : null}
-
-     <div
-  style={{
-    display: "grid",
-    gridTemplateColumns: "1fr",
-    gap: 24,
-    marginTop: 24,
-    alignItems: "start",
-  }}
->
-        <div style={{ display: "grid", gap: 24 }}>
-
-          {!appInstalled ? (
-  <Card>
-    <div style={{ padding: isMobile ? 16 : 24 }}>
-      <button
-        onClick={() => setInstallPanelOpen((value) => !value)}
-        style={{
-          width: "100%",
-          background: "transparent",
-          border: "none",
-          padding: 0,
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 16,
-          textAlign: "left",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div
-            style={{
-              background: "white",
-              border: "1px solid #D5E3F5",
-              borderRadius: 16,
-              padding: 10,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Smartphone size={20} color="#17447E" />
-          </div>
-
-          <div>
-            <div style={{ fontWeight: 500, color: "#17447E" }}>
-              Installa StracAPP
-            </div>
-
-            <div style={{ color: "#64748b", fontSize: 14 }}>
-              Per sistemi iPhone o Android
-            </div>
-          </div>
-        </div>
-
-        {installPanelOpen ? (
-          <ChevronUp size={18} color="#64748b" />
-        ) : (
-          <ChevronDown size={18} color="#64748b" />
-        )}
-      </button>
-
-      {installPanelOpen ? (
-        <div style={{ marginTop: 16 }}>
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 10,
-              marginTop: 12,
-            }}
-          >
-            <Button
-              onClick={() => void handleInstallClick()}
-              disabled={appInstalled}
-            >
-              {appInstalled ? (
-                <>
-                  <CheckCircle size={16} /> Installato
-                </>
-              ) : (
-                "Guida installazione"
-              )}
-            </Button>
-          </div>
-
-          {installChecked && appInstalled ? (
-            <div
-              style={{
-                marginTop: 8,
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                color: "#15803d",
-                fontSize: 13,
-                fontWeight: 600,
-              }}
-            >
-              <CheckCircle size={14} /> Webapp installata correttamente
-            </div>
-          ) : null}
-
-          {showIosHelp ? (
-            <div
-              style={{
-                marginTop: 16,
-                background: "#fff7ed",
-                border: "1px solid #fed7aa",
-                borderRadius: 16,
-                padding: 16,
-                color: "#7c2d12",
-              }}
-            >
-              <strong>Installazione su iPhone</strong>
-
-              <ol style={{ marginTop: 8, paddingLeft: 18 }}>
-                <li>Aperto il link ricevuto in Safari</li>
-                <li>Tocca il pulsante Condividi</li>
-                <li>Seleziona “Aggiungi a schermata Home”</li>
-                <li>Conferma</li>
-              </ol>
-
-              <div style={{ marginTop: 12 }}>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowIosHelp(false)}
-                >
-                  Chiudi
-                </Button>
-              </div>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  </Card>
-) : null}
-
-          {todayBirthdays.length > 0 ? (
-  <Card>
-    <div style={{ padding: isMobile ? 16 : 24 }}>
-      <div
-        style={{
-          width: "100%",
-          background: "transparent",
-          border: "none",
-          padding: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 16,
-          textAlign: "left",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div
-            style={{
-              background: "white",
-              border: "1px solid #fde68a",
-              borderRadius: 16,
-              padding: 10,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <PartyPopper size={18} color="#d97706" />
-          </div>
-
-          <div>
-            <div style={{ fontWeight: 500, color: "#17447E" }}>
-              {todayBirthdays.length === 1
-                ? `Buon compleanno ${todayBirthdays[0].name}!`
-                : `Buon compleanno ${todayBirthdays
-                    .map((item) => item.name)
-                    .join(", ")}!`}
-            </div>
-
-            <div style={{ color: "#64748b", fontSize: 14 }}>
-              Tantissimi auguri dalla Straca
-            </div>
-          </div>
-        </div>
       </div>
-    </div>
-  </Card>
-) : null}
-          
-         <section
-  style={{
-    background: "#EAF3FF",
-    border: "1px solid #DCE7F4",
-    borderRadius: 24,
-    padding: isMobile ? 16 : 20,
-  }}
->
-            <div style={{ marginBottom: 12 }}>
-  <h2
-  style={{
-    margin: 0,
-    fontSize: isMobile ? 24 : 30,
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    color: "#17447E"
-  }}
->
-  <ChevronRight size={22} color="#17447E" />
-  Info alert
- {hasNewNews ? (
-  <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-    <span
-      style={{
-        width: 14,
-        height: 14,
-        borderRadius: "50%",
-        background: "#C92736",
-        display: "inline-block",
-      }}
-    />
-    <span
-      style={{
-        fontSize: 11,
-        fontWeight: 600,
-        color: "#C92736",
-        letterSpacing: 0.5,
-      }}
-    >
-      NEW
-    </span>
-  </span>
-) : null}
-</h2>
-</div>
-            <div style={{ display: "grid", gap: 16 }}>
-  {bootLoading ? (
-    <div>Caricamento news...</div>
-  ) : news.length ? (
-    news.map((item) => (
-  <Card key={item.id}>
-    <div
-      style={{
-        padding: isMobile ? 14 : 20,
-        display: "grid",
-        gap: 10,
-        borderRadius: 20,
-        background: "white",
-      }}
-    >
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-  <div style={{ display: "grid", gap: 8 }}>
-    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-      <div style={{ fontSize: 12, textTransform: "uppercase", color: "#17447E", fontWeight: 500 }}>
-        News
-      </div>
-
-      {isToday(item.date) ? (
-  <span
-    style={{
-      fontSize: 11,
-      fontWeight: 500,
-      color: "#C92736",
-      background: "#fee2e2",
-      borderRadius: 999,
-      padding: "4px 8px",
-    }}
-  >
-    OGGI
-  </span>
-) : null}
-    </div>
-
-    <div style={{ fontSize: isMobile ? 19 : 22, fontWeight: 600 }}>{item.title}</div>
-  </div>
-                      <div style={{ border: "1px solid #D5E3F5", borderRadius: 999, padding: "6px 10px", height: "fit-content",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0, color: "#17447E" }}>
-                        {formatDate(item.date)}
-                      </div>
-                    </div>
-                    <div style={{ color: "#334155" }}>{item.body || ""}</div>
-                    {admin ? (
-                      <Button variant="outline" onClick={() => void deleteNews(item.id)} disabled={deletingId === item.id}>
-                        <Trash2 size={16} /> Elimina
-                      </Button>
-                    ) : null}
-                  </div>
-                </Card>
-              ))
-  ) : (
-    <div>Nessuna news disponibile.</div>
-  )}
-</div>
-          </section>
-          
-          <section
+      <div className="v3-screen" hidden={appScreen !== "agenda"}>          <section
   style={{
     background: "#EAF3FF",
     border: "1px solid #DCE7F4",
@@ -2502,9 +2227,8 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     </button>
   </div>
 ) : null}
-          </section>
-
-          <section
+          </section></div>
+      <div className="v3-screen" hidden={appScreen !== "news"}>         <section
   style={{
     background: "#EAF3FF",
     border: "1px solid #DCE7F4",
@@ -2514,214 +2238,103 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
 >
             <div style={{ marginBottom: 12 }}>
   <h2
-    style={{
-      margin: 0,
-      fontSize: isMobile ? 24 : 30,
-      display: "flex",
-      alignItems: "center",
-      gap: 8,
-      color: "#17447E"
-    }}
-  >
-    <ChevronRight size={22} color="#17447E" />
-  Links
-  </h2>
-</div>
-           <div
   style={{
-    display: "grid",
-    gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
-    gap: 16,
-  }}
->
-              {config.links.map((link) => (
-                <a href={link.url} target="_blank" rel="noreferrer" key={link.id}>
-                  <Card>
-                    <div
-  style={{
-    padding: isMobile ? 14 : 20,
+    margin: 0,
+    fontSize: isMobile ? 24 : 30,
     display: "flex",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
+    gap: 8,
+    color: "#17447E"
   }}
 >
-  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-    
-    {/* ICONA DINAMICA */}
-    {link.id === "site" && <Globe size={18} color="#17447E" />}
-    {link.id === "facebook" && <Facebook size={18} color="#1877F2" />}
-    {link.id === "instagram" && <Instagram size={18} color="#E1306C" />}
-    {link.id === "whatsapp" && <MessageCircle size={18} color="#25D366" />}
-
-    <div>
-      <div style={{ fontWeight: 600 }}>{link.label}</div>
-      <div style={{ fontSize: 14, color: "#64748b" }}>
-        Apri collegamento
-      </div>
-    </div>
-  </div>
-
-  <ExternalLink size={16} color="#17447E" />
-</div>
-                  </Card>
-                </a>
-              ))}
-            </div>
-          </section>
-        </div>
-       
-        <aside style={{ display: "grid", gap: 24, alignSelf: "start" }}>
-                    <Card>
-  <div style={{ padding: isMobile ? 16 : 24 }}>
-    <button
-      onClick={() => setNotificationsPanelOpen((value) => !value)}
+  <ChevronRight size={22} color="#17447E" />
+  Info alert
+ {hasNewNews ? (
+  <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+    <span
       style={{
-        width: "100%",
-        background: "transparent",
-        border: "none",
-        padding: 0,
-        cursor: "pointer",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 16,
-        textAlign: "left",
+        width: 14,
+        height: 14,
+        borderRadius: "50%",
+        background: "#C92736",
+        display: "inline-block",
+      }}
+    />
+    <span
+      style={{
+        fontSize: 11,
+        fontWeight: 600,
+        color: "#C92736",
+        letterSpacing: 0.5,
       }}
     >
-      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-        <div
-          style={{
-            background: "white",
-            border: "1px solid #fde68a",
-            borderRadius: 16,
-            padding: 10,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Bell size={18} color="#d97706" />
-        </div>
-
-        <div>
-          <div style={{ fontWeight: 500, color: "#17447E" }}>
-            Status delle notifiche push
-          </div>
-          <div style={{ color: "#64748b", fontSize: 14 }}>
-            Attiva le notifiche push
-          </div>
-        </div>
+      NEW
+    </span>
+  </span>
+) : null}
+</h2>
+</div>
+            <div style={{ display: "grid", gap: 16 }}>
+  {bootLoading ? (
+    <div>Caricamento news...</div>
+  ) : news.length ? (
+    news.map((item) => (
+  <Card key={item.id}>
+    <div
+      style={{
+        padding: isMobile ? 14 : 20,
+        display: "grid",
+        gap: 10,
+        borderRadius: 20,
+        background: "white",
+      }}
+    >
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+  <div style={{ display: "grid", gap: 8 }}>
+    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+      <div style={{ fontSize: 12, textTransform: "uppercase", color: "#17447E", fontWeight: 500 }}>
+        News
       </div>
 
-      {notificationsPanelOpen ? (
-        <ChevronUp size={18} color="#64748b" />
-      ) : (
-        <ChevronDown size={18} color="#64748b" />
-      )}
-    </button>
+      {isToday(item.date) ? (
+  <span
+    style={{
+      fontSize: 11,
+      fontWeight: 500,
+      color: "#C92736",
+      background: "#fee2e2",
+      borderRadius: 999,
+      padding: "4px 8px",
+    }}
+  >
+    OGGI
+  </span>
+) : null}
+    </div>
 
-    {notificationsPanelOpen ? (
-      <div style={{ marginTop: 16 }}>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 10,
-            marginTop: 12,
-          }}
-        >
-          <Button onClick={() => void enableNotifications()} disabled={loading || pushEnabled}>
-            {loading ? <Loader2 size={16} /> : null}
-            {pushEnabled ? (
-              <>
-                <CheckCircle size={16} /> Notifiche attive
-              </>
-            ) : (
-              "Attiva notifiche"
-            )}
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={() => void verifyNotifications()}
-            disabled={checkingNotifications}
-          >
-            {checkingNotifications ? <Loader2 size={16} /> : null}
-            Verifica
-          </Button>
-        </div>
-
-        {!verificationDone ? (
-          <div
-            style={{
-              marginTop: 10,
-              display: "grid",
-              gap: 6,
-              fontSize: 13,
-              fontWeight: 600,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                color: browserPermissionGranted ? "#15803d" : "#C92736",
-              }}
-            >
-              {browserPermissionGranted ? <CheckCircle size={14} /> : <XCircle size={14} />}
-              Browser autorizzato
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                color: deviceRegistered ? "#15803d" : "#C92736",
-              }}
-            >
-              {deviceRegistered ? <CheckCircle size={14} /> : <XCircle size={14} />}
-              Device registrato
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                color: subscriptionActive ? "#15803d" : "#C92736",
-              }}
-            >
-              {subscriptionActive ? <CheckCircle size={14} /> : <XCircle size={14} />}
-              Subscription attiva
-            </div>
-          </div>
-        ) : (
-          <div
-            style={{
-              marginTop: 10,
-              fontSize: 14,
-              fontWeight: 500,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              color: verificationOk ? "#15803d" : "#b45309",
-            }}
-          >
-            {verificationOk ? <CheckCircle size={16} /> : <AlertTriangle size={16} />}
-            {verificationOk
-              ? "Sistema notifiche pronto"
-              : "Problema con configurazione notifiche"}
-          </div>
-        )}
-      </div>
-    ) : null}
+    <div style={{ fontSize: isMobile ? 19 : 22, fontWeight: 600 }}>{item.title}</div>
   </div>
-</Card>
-
-<Card>
+                      <div style={{ border: "1px solid #D5E3F5", borderRadius: 999, padding: "6px 10px", height: "fit-content",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0, color: "#17447E" }}>
+                        {formatDate(item.date)}
+                      </div>
+                    </div>
+                    <div style={{ color: "#334155" }}>{item.body || ""}</div>
+                    {admin ? (
+                      <Button variant="outline" onClick={() => void deleteNews(item.id)} disabled={deletingId === item.id}>
+                        <Trash2 size={16} /> Elimina
+                      </Button>
+                    ) : null}
+                  </div>
+                </Card>
+              ))
+  ) : (
+    <div>Nessuna news disponibile.</div>
+  )}
+</div>
+          </section></div>
+      <div className="v3-screen" hidden={appScreen !== "members"}><h1>Area soci</h1><Card>
   <div
     style={{
       padding: isMobile ? 16 : 24,
@@ -3375,8 +2988,8 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       </div>
     ) : null}
   </div>
-</Card>          
-          <Card>
+</Card>          </div>
+      <div className="v3-screen" hidden={appScreen !== "admin"}><div className="v3-section-title"><h1>Amministrazione</h1><button type="button" onClick={() => navigateApp("more")}>Indietro</button></div>          <Card>
   <div
     style={{
       padding: isMobile ? 16 : 24,
@@ -3962,31 +3575,354 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       </div>
     ) : null}
   </div>
-</Card>
+</Card></div>
+      <div className="v3-screen" hidden={appScreen !== "more"}>
+        <h1>Altro</h1>
+        <button type="button" className="v3-list-row" onClick={() => navigateApp("admin")}><ShieldCheck size={22}/><span className="v3-row-text"><strong>Area amministratore</strong><small>Accesso riservato</small></span><ChevronRight size={18}/></button>
+                            <Card>
+  <div style={{ padding: isMobile ? 16 : 24 }}>
+    <button
+      onClick={() => setNotificationsPanelOpen((value) => !value)}
+      style={{
+        width: "100%",
+        background: "transparent",
+        border: "none",
+        padding: 0,
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 16,
+        textAlign: "left",
+      }}
+    >
+      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+        <div
+          style={{
+            background: "white",
+            border: "1px solid #fde68a",
+            borderRadius: 16,
+            padding: 10,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Bell size={18} color="#d97706" />
+        </div>
 
-         
-        </aside>
+        <div>
+          <div style={{ fontWeight: 500, color: "#17447E" }}>
+            Status delle notifiche push
+          </div>
+          <div style={{ color: "#64748b", fontSize: 14 }}>
+            Attiva le notifiche push
+          </div>
+        </div>
       </div>
-<a
-  href="mailto:sabrina.mottini@hotmail.com"
+
+      {notificationsPanelOpen ? (
+        <ChevronUp size={18} color="#64748b" />
+      ) : (
+        <ChevronDown size={18} color="#64748b" />
+      )}
+    </button>
+
+    {notificationsPanelOpen ? (
+      <div style={{ marginTop: 16 }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 10,
+            marginTop: 12,
+          }}
+        >
+          <Button onClick={() => void enableNotifications()} disabled={loading || pushEnabled}>
+            {loading ? <Loader2 size={16} /> : null}
+            {pushEnabled ? (
+              <>
+                <CheckCircle size={16} /> Notifiche attive
+              </>
+            ) : (
+              "Attiva notifiche"
+            )}
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={() => void verifyNotifications()}
+            disabled={checkingNotifications}
+          >
+            {checkingNotifications ? <Loader2 size={16} /> : null}
+            Verifica
+          </Button>
+        </div>
+
+        {!verificationDone ? (
+          <div
+            style={{
+              marginTop: 10,
+              display: "grid",
+              gap: 6,
+              fontSize: 13,
+              fontWeight: 600,
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                color: browserPermissionGranted ? "#15803d" : "#C92736",
+              }}
+            >
+              {browserPermissionGranted ? <CheckCircle size={14} /> : <XCircle size={14} />}
+              Browser autorizzato
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                color: deviceRegistered ? "#15803d" : "#C92736",
+              }}
+            >
+              {deviceRegistered ? <CheckCircle size={14} /> : <XCircle size={14} />}
+              Device registrato
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                color: subscriptionActive ? "#15803d" : "#C92736",
+              }}
+            >
+              {subscriptionActive ? <CheckCircle size={14} /> : <XCircle size={14} />}
+              Subscription attiva
+            </div>
+          </div>
+        ) : (
+          <div
+            style={{
+              marginTop: 10,
+              fontSize: 14,
+              fontWeight: 500,
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              color: verificationOk ? "#15803d" : "#b45309",
+            }}
+          >
+            {verificationOk ? <CheckCircle size={16} /> : <AlertTriangle size={16} />}
+            {verificationOk
+              ? "Sistema notifiche pronto"
+              : "Problema con configurazione notifiche"}
+          </div>
+        )}
+      </div>
+    ) : null}
+  </div>
+</Card>
+                  {!appInstalled ? (
+  <Card>
+    <div style={{ padding: isMobile ? 16 : 24 }}>
+      <button
+        onClick={() => setInstallPanelOpen((value) => !value)}
+        style={{
+          width: "100%",
+          background: "transparent",
+          border: "none",
+          padding: 0,
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 16,
+          textAlign: "left",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div
+            style={{
+              background: "white",
+              border: "1px solid #D5E3F5",
+              borderRadius: 16,
+              padding: 10,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Smartphone size={20} color="#17447E" />
+          </div>
+
+          <div>
+            <div style={{ fontWeight: 500, color: "#17447E" }}>
+              Installa StracAPP
+            </div>
+
+            <div style={{ color: "#64748b", fontSize: 14 }}>
+              Per sistemi iPhone o Android
+            </div>
+          </div>
+        </div>
+
+        {installPanelOpen ? (
+          <ChevronUp size={18} color="#64748b" />
+        ) : (
+          <ChevronDown size={18} color="#64748b" />
+        )}
+      </button>
+
+      {installPanelOpen ? (
+        <div style={{ marginTop: 16 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 10,
+              marginTop: 12,
+            }}
+          >
+            <Button
+              onClick={() => void handleInstallClick()}
+              disabled={appInstalled}
+            >
+              {appInstalled ? (
+                <>
+                  <CheckCircle size={16} /> Installato
+                </>
+              ) : (
+                "Guida installazione"
+              )}
+            </Button>
+          </div>
+
+          {installChecked && appInstalled ? (
+            <div
+              style={{
+                marginTop: 8,
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                color: "#15803d",
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              <CheckCircle size={14} /> Webapp installata correttamente
+            </div>
+          ) : null}
+
+          {showIosHelp ? (
+            <div
+              style={{
+                marginTop: 16,
+                background: "#fff7ed",
+                border: "1px solid #fed7aa",
+                borderRadius: 16,
+                padding: 16,
+                color: "#7c2d12",
+              }}
+            >
+              <strong>Installazione su iPhone</strong>
+
+              <ol style={{ marginTop: 8, paddingLeft: 18 }}>
+                <li>Aperto il link ricevuto in Safari</li>
+                <li>Tocca il pulsante Condividi</li>
+                <li>Seleziona “Aggiungi a schermata Home”</li>
+                <li>Conferma</li>
+              </ol>
+
+              <div style={{ marginTop: 12 }}>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowIosHelp(false)}
+                >
+                  Chiudi
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  </Card>
+) : null}
+                  <section
   style={{
-    position: "fixed",
-    bottom: 40,
-    right: 20,
-    background: "#17447E",
-    color: "white",
-    padding: 14,
-    borderRadius: "50%",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    textDecoration: "none",
-    boxShadow: "0 8px 20px rgba(0,0,0,0.2)",
-    zIndex: 1000,
+    background: "#EAF3FF",
+    border: "1px solid #DCE7F4",
+    borderRadius: 24,
+    padding: isMobile ? 16 : 20,
   }}
 >
-  <Mail size={28} />
-</a>
+            <div style={{ marginBottom: 12 }}>
+  <h2
+    style={{
+      margin: 0,
+      fontSize: isMobile ? 24 : 30,
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      color: "#17447E"
+    }}
+  >
+    <ChevronRight size={22} color="#17447E" />
+  Links
+  </h2>
+</div>
+           <div
+  style={{
+    display: "grid",
+    gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
+    gap: 16,
+  }}
+>
+              {config.links.map((link) => (
+                <a href={link.url} target="_blank" rel="noreferrer" key={link.id}>
+                  <Card>
+                    <div
+  style={{
+    padding: isMobile ? 14 : 20,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  }}
+>
+  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+    
+    {/* ICONA DINAMICA */}
+    {link.id === "site" && <Globe size={18} color="#17447E" />}
+    {link.id === "facebook" && <Facebook size={18} color="#1877F2" />}
+    {link.id === "instagram" && <Instagram size={18} color="#E1306C" />}
+    {link.id === "whatsapp" && <MessageCircle size={18} color="#25D366" />}
+
+    <div>
+      <div style={{ fontWeight: 600 }}>{link.label}</div>
+      <div style={{ fontSize: 14, color: "#64748b" }}>
+        Apri collegamento
+      </div>
+    </div>
+  </div>
+
+  <ExternalLink size={16} color="#17447E" />
+</div>
+                  </Card>
+                </a>
+              ))}
+            </div>
+          </section>
+        <a className="v3-list-row" href="mailto:sabrina.mottini@hotmail.com"><Mail size={21}/><span className="v3-row-text">Contattaci</span><ChevronRight size={18}/></a>
+      </div>
+      <nav className="v3-nav" aria-label="Navigazione principale">
+        <div>{navigation.map(({key,label,Icon}) => <button type="button" key={key} aria-current={appScreen === key || (key === "more" && appScreen === "admin") ? "page" : undefined} onClick={() => navigateApp(key)}><Icon size={22}/><span>{label}</span></button>)}</div>
+      </nav>
     </main>
   );
 }
