@@ -1791,7 +1791,14 @@ const copyWhatsAppEventText = async (event: EventItem) => {
     </div>
   </div>
 )}
-        <div className="v3-intro"><span>LA GUGGEN SIMPATICA</span><h1>La Straca, in tasca.</h1></div>
+        <div className="v3-intro"><span>LA GUGGEN SIMPATICA</span><h1>La Straca, in tasca.</h1>
+          <div className="v3-home-social" aria-label="Seguici sui social" style={{display:"flex",alignItems:"center",gap:8,marginTop:12}}>
+            {([{id:"instagram",label:"Instagram",Icon:Instagram},{id:"facebook",label:"Facebook",Icon:Facebook},{id:"whatsapp",label:"WhatsApp",Icon:MessageCircle}] as const).map(({id,label,Icon}) => {
+              const link = config.links.find(item => item.id === id);
+              return link ? <a key={id} href={link.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:44,height:44,flex:"0 0 44px",borderRadius:12,background:"#EAF3FF",color:"#17447E",textDecoration:"none"}}><Icon size={21} strokeWidth={1.8}/></a> : null;
+            })}
+          </div>
+        </div>
                   {todayBirthdays.length > 0 ? (
   <Card>
     <div style={{ padding: isMobile ? 16 : 24 }}>
