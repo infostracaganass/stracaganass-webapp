@@ -530,13 +530,13 @@ const [sponsorScrollDistance, setSponsorScrollDistance] = useState(0);
    const subscriptionId=pushSdk.current?.User?.PushSubscription?.id;
    if(audience==="test" && (!subscriptionId || !refreshPushStatus())) {setPushResult("Attiva prima le notifiche su questo dispositivo.");return;}
    let sendAfter:string|undefined;
-   if(audience==="all" && pushSchedule){
+   if(pushSchedule){
      const dt=new Date(pushSchedule);
      if(!Number.isFinite(dt.getTime())||dt.getTime()<Date.now()+60000||dt.getTime()>Date.now()+30*86400000){setPushResult("Scegli una data futura tra 1 minuto e 30 giorni.");return;}
      sendAfter=dt.toISOString();
    }
    const when=sendAfter?" il "+new Date(sendAfter).toLocaleString("it-CH",{timeZone:"Europe/Zurich"})+" (ora svizzera)":" subito";
-   if(!window.confirm(audience==="all"?"Inviare la notifica a tutti gli iscritti"+when+"?":"Inviare una prova immediata solo a questo dispositivo?")) return;
+   if(!window.confirm(audience==="all"?"Inviare la notifica a tutti gli iscritti"+when+"?":"Inviare una prova solo a questo dispositivo"+when+"?")) return;
    if(audience==="all" && !window.confirm("CONFERMA DEFINITIVA: la notifica sarà inviata a tutti gli iscritti.")) return;
    const payload=JSON.stringify({title,message,destination:pushDraft.destination,audience,...(audience==="test"?{subscriptionId}:{}),confirmed:true,...(sendAfter?{sendAfter}:{})});
    if(pushAttempt.current?.payload!==payload) pushAttempt.current={payload,id:crypto.randomUUID()};
@@ -2982,10 +2982,10 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       </div>
       <Field label="Programmazione (facoltativa)">
         <TextInput type="datetime-local" value={pushSchedule} onChange={e=>setPushSchedule(e.target.value)}/>
-        <div style={{fontSize:12,marginTop:6}}>Orario locale del dispositivo. La conferma mostra l'ora svizzera. Lascia vuoto per inviare subito. Le prove individuali partono sempre subito.</div>
+        <div style={{fontSize:12,marginTop:6}}>Orario locale del dispositivo. La conferma mostra l'ora svizzera. Lascia vuoto per inviare subito. La programmazione vale anche per la prova individuale.</div>
       </Field>
       {pushSchedule?<Button variant="outline" onClick={()=>setPushSchedule("")}>Rimuovi programmazione</Button>:null}
-      <Button variant="outline" disabled={pushSending||!pushDraft.title.trim()||!pushDraft.message.trim()} onClick={()=>void sendPush("test")}>Invia prova al mio dispositivo</Button>
+      <Button variant="outline" disabled={pushSending||!pushDraft.title.trim()||!pushDraft.message.trim()} onClick={()=>void sendPush("test")}>{pushSchedule?"Programma prova al mio dispositivo":"Invia prova al mio dispositivo"}</Button>
       <Button disabled={pushSending||!pushDraft.title.trim()||!pushDraft.message.trim()} onClick={()=>void sendPush("all")}>{pushSending?"Invio in corso…":pushSchedule?"Programma invio a tutti":"Invia a tutti gli iscritti"}</Button>
       {pushResult?<div role="status" style={{fontSize:13,overflowWrap:"anywhere"}}>{pushResult}</div>:null}
       <div style={{borderTop:"1px solid rgba(255,255,255,.2)",paddingTop:16,display:"grid",gap:10}}>
