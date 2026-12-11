@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getTodayBirthdays } from "@/lib/birthdays";
-import OneSignal from "react-onesignal";
 import { motion } from "framer-motion";
 import {
   Bell,
@@ -505,49 +504,46 @@ const [attendanceConfirmationByEvent, setAttendanceConfirmationByEvent] = useSta
   const sponsorTrackRef = useRef<HTMLDivElement | null>(null);
 const [sponsorScrollDistance, setSponsorScrollDistance] = useState(0);
 
- const pushSdkReady = useRef(false);
+ const pushSdk = useRef<any>(null);
  const refreshPushStatus = () => {
    const allowed = typeof Notification !== "undefined" && Notification.permission === "granted";
    let registered = false, subscribed = false;
-   if (pushSdkReady.current) {
-     try {
-       registered = Boolean(OneSignal.User.PushSubscription.id);
-       subscribed = OneSignal.User.PushSubscription.optedIn === true;
-     } catch {}
-   }
+   try {
+     const sub = pushSdk.current?.User?.PushSubscription;
+     registered = Boolean(sub?.id);
+     subscribed = sub?.optedIn === true;
+   } catch {}
    setBrowserPermissionGranted(allowed);
    setDeviceRegistered(registered);
    setSubscriptionActive(subscribed);
    const active = allowed && registered && subscribed;
    setPushEnabled(active);
-   if (active) localStorage.setItem("stracapp_push_enabled","true");
-   else localStorage.removeItem("stracapp_push_enabled");
+   try {
+     if (active) localStorage.setItem("stracapp_push_enabled","true");
+     else localStorage.removeItem("stracapp_push_enabled");
+   } catch {}
    return active;
  };
  useEffect(() => {
    let mounted = true;
    const sync = () => { if (mounted) refreshPushStatus(); };
-   const init = async () => {
-     try {
-       await OneSignal.init({appId: process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID || "dbcc4574-fe7f-4dc2-ac5a-0d3babdfa9b3", safari_web_id:"web.onesignal.auto.57daeefd-2777-4d55-aef6-93b3ff4b973a", notifyButton:{enable:true}});
-       if (!mounted) return;
-       pushSdkReady.current = true;
-       OneSignal.User.PushSubscription.addEventListener("change",sync);
-       OneSignal.Notifications.addEventListener("permissionChange",sync);
-       sync();
-     } catch (e) { console.error("OneSignal init",e); sync(); }
-   };
-   void init();
+   const w = window as any;
+   w.OneSignalDeferred = w.OneSignalDeferred || [];
+   w.OneSignalDeferred.push(async (sdk: any) => {
+     if (!mounted) return;
+     pushSdk.current = sdk;
+     sdk.User?.PushSubscription?.addEventListener("change",sync);
+     sdk.Notifications?.addEventListener("permissionChange",sync);
+     sync();
+   });
    const timer = window.setInterval(sync,5000);
    window.addEventListener("focus",sync);
    return () => {
      mounted=false;
      window.clearInterval(timer);
      window.removeEventListener("focus",sync);
-     if(pushSdkReady.current) {
-       OneSignal.User.PushSubscription.removeEventListener("change",sync);
-       OneSignal.Notifications.removeEventListener("permissionChange",sync);
-     }
+     pushSdk.current?.User?.PushSubscription?.removeEventListener("change",sync);
+     pushSdk.current?.Notifications?.removeEventListener("permissionChange",sync);
    };
  }, []);
 
@@ -785,19 +781,19 @@ const handleInstallClick = async () => {
 };
   
 const enableNotifications = async () => {
-  if (!pushSdkReady.current) { alert("Servizio notifiche non ancora disponibile. Riapri l’app e riprova."); return; }
+  if (!pushSdk.current) { alert("Servizio notifiche non ancora disponibile. Riapri l’app e riprova."); return; }
   setLoading(true);
   try {
-    await OneSignal.User.PushSubscription.optIn();
+    await pushSdk.current.User.PushSubscription.optIn();
     const active = refreshPushStatus();
     alert(active ? "Notifiche attivate correttamente." : "Attivazione non ancora confermata. Controlla i permessi del dispositivo e premi Verifica.");
   } catch { alert("Impossibile attivare le notifiche. Controlla i permessi del dispositivo."); }
   finally {setLoading(false);}
 };
 const disableNotifications = async () => {
-  if(!pushSdkReady.current) return;
+  if(!pushSdk.current) return;
   setLoading(true);
-  try { await OneSignal.User.PushSubscription.optOut(); refreshPushStatus(); }
+  try { await pushSdk.current.User.PushSubscription.optOut(); refreshPushStatus(); }
   catch {alert("Disattivazione non riuscita.");}
   finally {setLoading(false);}
 };
