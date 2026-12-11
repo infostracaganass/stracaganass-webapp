@@ -41,6 +41,7 @@ MessageCircle,
 
 type EventItem = {
   id: string;
+  created_at?: string;
   title: string;
   date: string;
   time?: string | null;
@@ -55,6 +56,7 @@ type EventItem = {
 
 type NewsItem = {
   id: string;
+  created_at?: string;
   title: string;
   date: string;
   body?: string | null;
@@ -469,6 +471,10 @@ useEffect(() => {
   const [showAllEvents, setShowAllEvents] = useState(false);
   const [hasNewEvents, setHasNewEvents] = useState(false);
 const [hasNewNews, setHasNewNews] = useState(false);
+const [contentReady,setContentReady]=useState(false);
+const [badgeClock,setBadgeClock]=useState(0);
+const unreadMemory=useRef<Record<string,{known:string[],pending:Record<string,number>}>>({});
+
   const [pushEnabled, setPushEnabled] = useState(false);
   const [admin, setAdmin] = useState(false);
   const [password, setPassword] = useState("");
@@ -649,6 +655,7 @@ const isAndroid =
       setConfig(configData);
       setEvents(eventsData);
       setNews(newsData);
+      setContentReady(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Errore caricamento dati.");
     } finally {
@@ -663,7 +670,14 @@ const isAndroid =
     void loadData();
   }, 300000);
 
-  return () => window.clearInterval(interval);
+  const resume=()=>{if(document.visibilityState==="visible"){void loadData();setBadgeClock(Date.now());}};
+  document.addEventListener("visibilitychange",resume);
+  return () => {window.clearInterval(interval);document.removeEventListener("visibilitychange",resume);};
+}, []);
+
+useEffect(() => {
+  const timer=window.setInterval(()=>setBadgeClock(Date.now()),60000);
+  return ()=>window.clearInterval(timer);
 }, []);
 
 useEffect(() => {
@@ -754,57 +768,52 @@ useEffect(() => {
   ? (showAllEvents ? adminUpcomingEvents : adminUpcomingEvents.slice(0, 5))
   : visibleEvents;
 
-  const eventsSignature = useMemo(() => {
-  return events
-    .map((item) => `${item.id}:${item.date}:${item.time || ""}:${item.title}`)
-    .join("|");
-}, [events]);
-
-const newsSignature = useMemo(() => {
-  return news
-    .map((item) => `${item.id}:${item.date}:${item.title}`)
-    .join("|");
-}, [news]);
-
 useEffect(() => {
   setShowTopAlertBanner(ENABLE_TOP_ALERT_BANNER);
   setTopAlertBannerOpen(false);
 }, []);
- 
-  useEffect(() => {
-  if (bootLoading || typeof window === "undefined") return;
 
-  const savedEventsSignature = localStorage.getItem("stracapp_seen_events_signature");
-  const savedNewsSignature = localStorage.getItem("stracapp_seen_news_signature");
-
-  if (savedEventsSignature === null) {
-    localStorage.setItem("stracapp_seen_events_signature", eventsSignature);
-    setHasNewEvents(false);
-  } else {
-    setHasNewEvents(savedEventsSignature !== eventsSignature);
-  }
-
-  if (savedNewsSignature === null) {
-    localStorage.setItem("stracapp_seen_news_signature", newsSignature);
-    setHasNewNews(false);
-  } else {
-    setHasNewNews(savedNewsSignature !== newsSignature);
-  }
-}, [bootLoading, eventsSignature, newsSignature]);
-
-  useEffect(() => {
-  if (bootLoading || typeof window === "undefined") return;
-  if (!hasNewEvents && !hasNewNews) return;
-
-  const timer = window.setTimeout(() => {
-    localStorage.setItem("stracapp_seen_events_signature", eventsSignature);
-    localStorage.setItem("stracapp_seen_news_signature", newsSignature);
-    setHasNewEvents(false);
-    setHasNewNews(false);
-  }, 6000);
-
-  return () => window.clearTimeout(timer);
-}, [bootLoading, hasNewEvents, hasNewNews, eventsSignature, newsSignature]);
+useEffect(()=>{
+  if(!contentReady || bootLoading) return;
+  const now=Date.now(), ttl=7*86400000;
+  const sync=(section:"agenda"|"news",items:Array<{id:string,created_at?:string}>)=>{
+    const key="stracapp_unread_v1_"+section;
+    let old=unreadMemory.current[key];
+    try {
+      const raw=localStorage.getItem(key);
+      if(raw){
+        const saved=JSON.parse(raw);
+        if(Array.isArray(saved.known)&&saved.pending&&typeof saved.pending==="object")old=saved;
+      }
+    } catch {}
+    const known=new Set(old?.known||[]);
+    const ids=new Set(items.map(item=>item.id));
+    const pending:Record<string,number>=Object.create(null);
+    for(const [id,expires] of Object.entries(old?.pending||{})){
+      if(ids.has(id)&&typeof expires==="number"&&expires>now)pending[id]=expires;
+    }
+    for(const item of items){
+      if(known.has(item.id))continue;
+      const created=Date.parse(item.created_at||"");
+      // New publications use their creation time. An older event becoming public
+      // is recognized when this browser first observes the visibility change.
+      if(Number.isFinite(created)&&created>now-ttl&&created<=now){
+        pending[item.id]=created+ttl;
+      }else if(old && section==="agenda"){
+        pending[item.id]=now+ttl;
+      }else if(old && !Number.isFinite(created)){
+        pending[item.id]=now+ttl;
+      }
+    }
+    if(appScreen===section)for(const id of Object.keys(pending))delete pending[id];
+    const next={known:[...ids],pending};
+    unreadMemory.current[key]=next;
+    try{localStorage.setItem(key,JSON.stringify(next));}catch{}
+    return Object.keys(pending).length>0;
+  };
+  setHasNewEvents(sync("agenda",upcomingEvents));
+  setHasNewNews(sync("news",news));
+},[contentReady,bootLoading,upcomingEvents,news,appScreen,badgeClock]);
 
 const todayBirthdays = useMemo(() => getTodayBirthdays(), []);
   
@@ -1798,29 +1807,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
 >
   <ChevronRight size={22} color="#17447E" />
   Eventi
- {hasNewEvents ? (
-  <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-    <span
-      style={{
-        width: 14,
-        height: 14,
-        borderRadius: "50%",
-        background: "#C92736",
-        display: "inline-block",
-      }}
-    />
-    <span
-      style={{
-        fontSize: 11,
-        fontWeight: 600,
-        color: "#C92736",
-        letterSpacing: 0.5,
-      }}
-    >
-      NEW
-    </span>
-  </span>
-) : null}
+
 </h2>
 </div>
             
@@ -2063,29 +2050,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
 >
   <ChevronRight size={22} color="#17447E" />
   Info alert
- {hasNewNews ? (
-  <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-    <span
-      style={{
-        width: 14,
-        height: 14,
-        borderRadius: "50%",
-        background: "#C92736",
-        display: "inline-block",
-      }}
-    />
-    <span
-      style={{
-        fontSize: 11,
-        fontWeight: 600,
-        color: "#C92736",
-        letterSpacing: 0.5,
-      }}
-    >
-      NEW
-    </span>
-  </span>
-) : null}
+
 </h2>
 </div>
             <div style={{ display: "grid", gap: 16 }}>
@@ -3730,7 +3695,12 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
         </section>
       </div>
       <nav className="v3-nav" aria-label="Navigazione principale">
-        <div>{navigation.map(({key,label,Icon}) => <button type="button" key={key} aria-current={appScreen === key || (key === "more" && appScreen === "admin") ? "page" : undefined} onClick={() => navigateApp(key)}><Icon size={22}/><span>{label}</span></button>)}</div>
+        <div>{navigation.map(({key,label,Icon}) => {
+          const unread=(key==="agenda"&&hasNewEvents&&appScreen!=="agenda")||(key==="news"&&hasNewNews&&appScreen!=="news");
+          return <button type="button" key={key} aria-label={unread?label+", novità":label} aria-current={appScreen === key || (key === "more" && appScreen === "admin") ? "page" : undefined} onClick={() => navigateApp(key)}>
+            <span style={{position:"relative",display:"inline-flex"}}><Icon size={22}/>{unread?<span aria-hidden="true" style={{position:"absolute",top:-3,right:-5,width:9,height:9,borderRadius:"50%",background:"#C92736",boxShadow:"0 0 0 2px #fff",pointerEvents:"none"}}/>:null}</span><span>{label}</span>
+          </button>;
+        })}</div>
       </nav>
     </main>
   );
