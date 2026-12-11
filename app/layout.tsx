@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 appId: "dbcc4574-fe7f-4dc2-ac5a-0d3babdfa9b3",
                 safari_web_id: "web.onesignal.auto.57daeefd-2777-4d55-aef6-93b3ff4b973a",
                 notifyButton: {
-                  enable: true,
+                  enable: false,
                 },
               });
             });
