@@ -12,7 +12,7 @@ export async function sendOneSignalNotification(title: string, message: string) 
     },
     body: JSON.stringify({
       app_id: appId,
-      included_segments: ["Subscribed Users"],
+      included_segments: ["Total Subscriptions"],
       headings: { it: title, en: title },
       contents: { it: message, en: message },
     }),
