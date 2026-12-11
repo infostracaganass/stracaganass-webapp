@@ -446,12 +446,9 @@ const [deviceRegistered, setDeviceRegistered] = useState(false);
 const [subscriptionActive, setSubscriptionActive] = useState(false);
 const [showIosHelp, setShowIosHelp] = useState(false);
   const [installPanelOpen, setInstallPanelOpen] = useState(false);
-  const [checkingNotifications, setCheckingNotifications] = useState(false);
-  const [verificationDone, setVerificationDone] = useState(false);
   const [notificationsPanelOpen, setNotificationsPanelOpen] = useState(false);
   const [appInstalled, setAppInstalled] = useState(false);
 const [installChecked, setInstallChecked] = useState(false);
-const [verificationOk, setVerificationOk] = useState(false);
   const [showTopAlertBanner, setShowTopAlertBanner] = useState(ENABLE_TOP_ALERT_BANNER);
 const [topAlertBannerOpen, setTopAlertBannerOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -846,11 +843,7 @@ const disableNotifications = async () => {
   catch {alert("Disattivazione non riuscita.");}
   finally {setLoading(false);}
 };
-const verifyNotifications = async () => {
-  setCheckingNotifications(true);
-  try {setVerificationOk(refreshPushStatus());setVerificationDone(true);}
-  finally {setCheckingNotifications(false);}
-};
+
 
 const loginMembersArea = () => {
   if (memberPassword === "straca123") {
@@ -3578,100 +3571,31 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
 
     {notificationsPanelOpen ? (
       <div style={{ marginTop: 16 }}>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 10,
-            marginTop: 12,
-          }}
-        >
-          <Button onClick={() => void enableNotifications()} disabled={loading || pushEnabled}>
-            {loading ? <Loader2 size={16} /> : null}
-            {pushEnabled ? (
-              <>
-                <CheckCircle size={16} /> Notifiche attive
-              </>
-            ) : (
-              "Attiva notifiche"
-            )}
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={() => void verifyNotifications()}
-            disabled={checkingNotifications}
-          >
-            {checkingNotifications ? <Loader2 size={16} /> : null}
-            Verifica
-          </Button>
-          {pushEnabled ? <Button variant="outline" disabled={loading} onClick={() => void disableNotifications()}>Disattiva notifiche</Button> : null}
-        </div>
-
-        {!verificationDone ? (
-          <div
-            style={{
-              marginTop: 10,
-              display: "grid",
-              gap: 6,
-              fontSize: 13,
-              fontWeight: 600,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                color: browserPermissionGranted ? "#15803d" : "#C92736",
-              }}
-            >
-              {browserPermissionGranted ? <CheckCircle size={14} /> : <XCircle size={14} />}
-              Browser autorizzato
+        {pushEnabled ? (
+          <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",gap:8,alignItems:"stretch"}}>
+            <div role="status" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:6,background:"#E8F5E9",color:"#15803d",border:"1px solid #B8DFC0",borderRadius:12,padding:"10px 6px",fontSize:13,fontWeight:600,textAlign:"center",minWidth:0,boxSizing:"border-box",lineHeight:1.3}}>
+              <CheckCircle size={16} style={{flexShrink:0}}/><span>Notifiche attive</span>
             </div>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                color: deviceRegistered ? "#15803d" : "#C92736",
-              }}
-            >
-              {deviceRegistered ? <CheckCircle size={14} /> : <XCircle size={14} />}
-              Device registrato
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                color: subscriptionActive ? "#15803d" : "#C92736",
-              }}
-            >
-              {subscriptionActive ? <CheckCircle size={14} /> : <XCircle size={14} />}
-              Subscription attiva
-            </div>
+            <button type="button" disabled={loading} onClick={() => void disableNotifications()} style={{display:"flex",alignItems:"center",justifyContent:"center",minWidth:0,background:"white",color:"#17447E",border:"1px solid #D5E3F5",borderRadius:12,padding:"10px 6px",fontSize:13,fontWeight:600,fontFamily:"inherit",lineHeight:1.3,cursor:loading?"wait":"pointer",opacity:loading ? 0.65 : 1}}>
+              {loading?"Attendi…":"Disattiva notifiche"}
+            </button>
           </div>
         ) : (
-          <div
-            style={{
-              marginTop: 10,
-              fontSize: 14,
-              fontWeight: 500,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              color: verificationOk ? "#15803d" : "#b45309",
-            }}
-          >
-            {verificationOk ? <CheckCircle size={16} /> : <AlertTriangle size={16} />}
-            {verificationOk
-              ? "Sistema notifiche pronto"
-              : "Problema con configurazione notifiche"}
-          </div>
+          <Button onClick={() => void enableNotifications()} disabled={loading}>
+            {loading ? <Loader2 size={16} /> : null} Attiva notifiche
+          </Button>
         )}
+        <div style={{marginTop:12,display:"grid",gap:6,fontSize:13,fontWeight:500}}>
+          <div style={{display:"flex",alignItems:"center",gap:6,color:browserPermissionGranted?"#15803d":"#64748b"}}>
+            {browserPermissionGranted?<CheckCircle size={14}/>:<XCircle size={14}/>} Browser autorizzato
+          </div>
+          <div style={{display:"flex",alignItems:"center",gap:6,color:deviceRegistered?"#15803d":"#64748b"}}>
+            {deviceRegistered?<CheckCircle size={14}/>:<XCircle size={14}/>} Dispositivo registrato
+          </div>
+          <div style={{display:"flex",alignItems:"center",gap:6,color:subscriptionActive?"#15803d":"#64748b"}}>
+            {subscriptionActive?<CheckCircle size={14}/>:<XCircle size={14}/>} Iscrizione attiva
+          </div>
+        </div>
       </div>
     ) : null}
   </div>
