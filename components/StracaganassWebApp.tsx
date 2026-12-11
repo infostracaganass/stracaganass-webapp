@@ -510,6 +510,18 @@ const [sponsorScrollDistance, setSponsorScrollDistance] = useState(0);
 
  const pushSdk = useRef<any>(null);
  const [pushDraft,setPushDraft] = useState({title:"",message:"",destination:"home"});
+ const [pushSchedule,setPushSchedule] = useState("");
+ const [pushHistory,setPushHistory] = useState<Array<{id:string,title:string,message:string,queuedAt:number|null,sendAfter:number|null,completedAt:number|null,canceled:boolean,successful:number|null,failed:number|null,errored:number|null,received:number|null,converted:number|null}>>([]);
+ const [historyLoading,setHistoryLoading] = useState(false);
+ const [historyError,setHistoryError] = useState("");
+ const [historyLoaded,setHistoryLoaded] = useState(false);
+ const loadPushHistory = async () => {
+   setHistoryLoading(true);setHistoryError("");
+   try {const result=await apiFetch<{items:typeof pushHistory}>("/api/admin/notifications");setPushHistory(result.items);setHistoryLoaded(true);}
+   catch(e){setHistoryError(e instanceof Error?e.message:"Storico non disponibile.");}
+   finally{setHistoryLoading(false);}
+ };
+ const pushDateLabel=(v:number|null)=>v&&v>0?new Date(v*1000).toLocaleString("it-CH",{timeZone:"Europe/Zurich"}):"—";
  const [pushSending,setPushSending] = useState(false);
  const [pushResult,setPushResult] = useState("");
  const pushLock = useRef(false);
@@ -520,16 +532,24 @@ const [sponsorScrollDistance, setSponsorScrollDistance] = useState(0);
    if(!title || !message || title.length>80 || message.length>240) {setPushResult("Inserisci titolo e messaggio validi.");return;}
    const subscriptionId=pushSdk.current?.User?.PushSubscription?.id;
    if(audience==="test" && (!subscriptionId || !refreshPushStatus())) {setPushResult("Attiva prima le notifiche su questo dispositivo.");return;}
-   if(!window.confirm(audience==="all"?"Inviare la notifica a tutti gli iscritti?":"Inviare una prova solo a questo dispositivo?")) return;
+   let sendAfter:string|undefined;
+   if(audience==="all" && pushSchedule){
+     const dt=new Date(pushSchedule);
+     if(!Number.isFinite(dt.getTime())||dt.getTime()<Date.now()+60000||dt.getTime()>Date.now()+30*86400000){setPushResult("Scegli una data futura tra 1 minuto e 30 giorni.");return;}
+     sendAfter=dt.toISOString();
+   }
+   const when=sendAfter?" il "+new Date(sendAfter).toLocaleString("it-CH",{timeZone:"Europe/Zurich"})+" (ora svizzera)":" subito";
+   if(!window.confirm(audience==="all"?"Inviare la notifica a tutti gli iscritti"+when+"?":"Inviare una prova immediata solo a questo dispositivo?")) return;
    if(audience==="all" && !window.confirm("CONFERMA DEFINITIVA: la notifica sarà inviata a tutti gli iscritti.")) return;
-   const payload=JSON.stringify({title,message,destination:pushDraft.destination,audience,...(audience==="test"?{subscriptionId}:{}),confirmed:true});
+   const payload=JSON.stringify({title,message,destination:pushDraft.destination,audience,...(audience==="test"?{subscriptionId}:{}),confirmed:true,...(sendAfter?{sendAfter}:{})});
    if(pushAttempt.current?.payload!==payload) pushAttempt.current={payload,id:crypto.randomUUID()};
    const requestId=pushAttempt.current.id;
    pushLock.current=true;setPushSending(true);setPushResult("");
    try {
      const result=await apiFetch<{ok:true,id:string}>("/api/admin/notifications",{method:"POST",body:JSON.stringify({...JSON.parse(payload),requestId})});
-     setPushResult("Invio accettato da OneSignal. ID: "+result.id+" (consegna non ancora verificata).");
-     if(audience==="all") setPushDraft({title:"",message:"",destination:"home"});
+     setPushResult((sendAfter?"Programmazione accettata da OneSignal. ID: ":"Invio accettato da OneSignal. ID: ")+result.id+" (consegna non ancora verificata).");
+     if(audience==="all"){setPushDraft({title:"",message:"",destination:"home"});setPushSchedule("");}
+     if(historyLoaded) void loadPushHistory();
    } catch(e) {setPushResult(e instanceof Error?e.message:"Invio non confermato. Controlla OneSignal.");}
    finally {pushLock.current=false;setPushSending(false);}
  };
@@ -2945,6 +2965,12 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     <div style={{display:"grid",gap:14}}>
       <h3 style={{margin:0}}>Centrale notifiche</h3>
       <p style={{margin:0,fontSize:14}}>Comunicazioni pubbliche: non inserire informazioni riservate ai soci.</p>
+      <Field label="Modelli rapidi (modificabili)">
+        <select style={{width:"100%",padding:12,borderRadius:10,color:"#17447E",background:"#fff"}} value="" onChange={e=>{
+          const templates:Record<string,{title:string,message:string,destination:string}>={event:{title:"La Straca ti aspetta! 🎺",message:"Scopri i prossimi appuntamenti nella nostra agenda.",destination:"agenda"},news:{title:"Novità dalla Straca!",message:"Leggi le ultime notizie nella StracAPP.",destination:"news"},general:{title:"Comunicazione Stracaganass",message:"Scopri le novità nella StracAPP.",destination:"home"}};
+          if(templates[e.target.value])setPushDraft(templates[e.target.value]);
+        }}><option value="">Scegli un modello</option><option value="event">Evento / appuntamento</option><option value="news">News</option><option value="general">Comunicazione generale</option></select>
+      </Field>
       <Field label="Titolo (max 80 caratteri)">
         <TextInput value={pushDraft.title} onChange={e=>setPushDraft(d=>({...d,title:e.target.value.slice(0,80)}))}/>
       </Field>
@@ -2961,9 +2987,28 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
         <strong>{pushDraft.title || "Titolo della notifica"}</strong>
         <div style={{fontSize:14,whiteSpace:"pre-wrap"}}>{pushDraft.message || "Testo della notifica"}</div>
       </div>
+      <Field label="Programmazione (facoltativa)">
+        <TextInput type="datetime-local" value={pushSchedule} onChange={e=>setPushSchedule(e.target.value)}/>
+        <div style={{fontSize:12,marginTop:6}}>Orario locale del dispositivo. La conferma mostra l'ora svizzera. Lascia vuoto per inviare subito. Le prove individuali partono sempre subito.</div>
+      </Field>
+      {pushSchedule?<Button variant="outline" onClick={()=>setPushSchedule("")}>Rimuovi programmazione</Button>:null}
       <Button variant="outline" disabled={pushSending||!pushDraft.title.trim()||!pushDraft.message.trim()} onClick={()=>void sendPush("test")}>Invia prova al mio dispositivo</Button>
-      <Button disabled={pushSending||!pushDraft.title.trim()||!pushDraft.message.trim()} onClick={()=>void sendPush("all")}>{pushSending?"Invio in corso…":"Invia a tutti gli iscritti"}</Button>
+      <Button disabled={pushSending||!pushDraft.title.trim()||!pushDraft.message.trim()} onClick={()=>void sendPush("all")}>{pushSending?"Invio in corso…":pushSchedule?"Programma invio a tutti":"Invia a tutti gli iscritti"}</Button>
       {pushResult?<div role="status" style={{fontSize:13,overflowWrap:"anywhere"}}>{pushResult}</div>:null}
+      <div style={{borderTop:"1px solid rgba(255,255,255,.2)",paddingTop:16,display:"grid",gap:10}}>
+        <h3 style={{margin:0}}>Storico e statistiche</h3>
+        <div style={{fontSize:13}}>Ultimi 50 messaggi disponibili su OneSignal. Le metriche dipendono dalla piattaforma e possono aggiornarsi in ritardo.</div>
+        <Button variant="outline" disabled={historyLoading} onClick={()=>void loadPushHistory()}>{historyLoading?"Caricamento…":historyLoaded?"Aggiorna storico":"Carica storico"}</Button>
+        {historyError?<div role="status">{historyError}</div>:null}
+        {historyLoaded&&!pushHistory.length?<div>Nessun messaggio disponibile.</div>:null}
+        {pushHistory.map(item=><div key={item.id} style={{background:"rgba(255,255,255,.07)",padding:12,borderRadius:12,overflowWrap:"anywhere",fontSize:13,display:"grid",gap:6}}>
+          <strong>{item.title||"Notifica"}</strong><div>{item.message}</div>
+          <div>{item.canceled?"Annullata":item.completedAt?"Elaborazione completata":item.sendAfter&&item.sendAfter*1000>Date.now()?"Programmata":"In elaborazione / stato non confermato"} · {pushDateLabel(item.sendAfter||item.queuedAt)}</div>
+          <div>Accettate dal servizio push: {item.successful??"—"} · Conferme ricezione: {item.received??"—"}</div>
+          <div>Fallite: {item.failed??"—"} · Errori: {item.errored??"—"} · Interazioni: {item.converted??"—"}</div>
+        </div>)}
+        <a href="https://app.onesignal.com/apps/dbcc4574-fe7f-4dc2-ac5a-0d3babdfa9b3" target="_blank" rel="noopener noreferrer" style={{color:"inherit",textDecoration:"underline",fontSize:13}}>Apri OneSignal per gestione e annullamento degli invii programmati</a>
+      </div>
     </div>
   ):null}
 
