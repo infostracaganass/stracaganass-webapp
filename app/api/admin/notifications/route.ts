@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(()=>null));
   if (!parsed.success) return NextResponse.json({message:"Dati notifica non validi."},{status:400});
   const p=parsed.data;
-  if(p.sendAfter && (p.audience !== "all" || Date.parse(p.sendAfter) < Date.now()+60000 || Date.parse(p.sendAfter) > Date.now()+30*86400000)) return NextResponse.json({message:"Programmazione consentita da 1 minuto a 30 giorni, solo per invii collettivi."},{status:400});
+  if(p.sendAfter && (Date.parse(p.sendAfter) < Date.now()+60000 || Date.parse(p.sendAfter) > Date.now()+30*86400000)) return NextResponse.json({message:"Programmazione consentita da 1 minuto a 30 giorni."},{status:400});
   if(p.audience==="test" && !p.subscriptionId) return NextResponse.json({message:"Dispositivo di prova non registrato."},{status:400});
   const appId=process.env.ONESIGNAL_APP_ID, key=process.env.ONESIGNAL_REST_API_KEY;
   if(!appId || !key) return NextResponse.json({message:"Configurazione OneSignal mancante."},{status:503});
