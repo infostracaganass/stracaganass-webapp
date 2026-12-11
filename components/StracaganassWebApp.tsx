@@ -435,6 +435,10 @@ const MEMBERS_MATERIAL_LINKS = {
 
 export default function StracaganassWebApp() {
   const [appScreen, setAppScreen] = useState<"home" | "agenda" | "news" | "members" | "admin" | "more">("home");
+  useEffect(() => {
+    const screen = new URLSearchParams(window.location.search).get("screen");
+    if (screen === "home" || screen === "agenda" || screen === "news") setAppScreen(screen);
+  }, []);
   const [config, setConfig] = useState<Config>(DEFAULT_CONFIG);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [browserPermissionGranted, setBrowserPermissionGranted] = useState(false);
@@ -474,7 +478,7 @@ const [hasNewNews, setHasNewNews] = useState(false);
   const [showAdminPassword, setShowAdminPassword] = useState(false);
   const [adminPanelOpen, setAdminPanelOpen] = useState(false);
   const [membersAreaOpen, setMembersAreaOpen] = useState(false);
-  const [adminSection, setAdminSection] = useState<"surveys" | "events" | "news">("surveys");
+  const [adminSection, setAdminSection] = useState<"surveys" | "events" | "news" | "push">("surveys");
 const [memberLoggedIn, setMemberLoggedIn] = useState(false);
 const [memberPassword, setMemberPassword] = useState("");
 const [memberError, setMemberError] = useState("");
@@ -505,6 +509,31 @@ const [attendanceConfirmationByEvent, setAttendanceConfirmationByEvent] = useSta
 const [sponsorScrollDistance, setSponsorScrollDistance] = useState(0);
 
  const pushSdk = useRef<any>(null);
+ const [pushDraft,setPushDraft] = useState({title:"",message:"",destination:"home"});
+ const [pushSending,setPushSending] = useState(false);
+ const [pushResult,setPushResult] = useState("");
+ const pushLock = useRef(false);
+ const pushAttempt = useRef<{payload:string,id:string}|null>(null);
+ const sendPush = async (audience:"test"|"all") => {
+   if(pushLock.current || !admin) return;
+   const title=pushDraft.title.trim(), message=pushDraft.message.trim();
+   if(!title || !message || title.length>80 || message.length>240) {setPushResult("Inserisci titolo e messaggio validi.");return;}
+   const subscriptionId=pushSdk.current?.User?.PushSubscription?.id;
+   if(audience==="test" && (!subscriptionId || !refreshPushStatus())) {setPushResult("Attiva prima le notifiche su questo dispositivo.");return;}
+   if(!window.confirm(audience==="all"?"Inviare la notifica a tutti gli iscritti?":"Inviare una prova solo a questo dispositivo?")) return;
+   if(audience==="all" && !window.confirm("CONFERMA DEFINITIVA: la notifica sarà inviata a tutti gli iscritti.")) return;
+   const payload=JSON.stringify({title,message,destination:pushDraft.destination,audience,...(audience==="test"?{subscriptionId}:{}),confirmed:true});
+   if(pushAttempt.current?.payload!==payload) pushAttempt.current={payload,id:crypto.randomUUID()};
+   const requestId=pushAttempt.current.id;
+   pushLock.current=true;setPushSending(true);setPushResult("");
+   try {
+     const result=await apiFetch<{ok:true,id:string}>("/api/admin/notifications",{method:"POST",body:JSON.stringify({...JSON.parse(payload),requestId})});
+     setPushResult("Invio accettato da OneSignal. ID: "+result.id+" (consegna non ancora verificata).");
+     if(audience==="all") setPushDraft({title:"",message:"",destination:"home"});
+   } catch(e) {setPushResult(e instanceof Error?e.message:"Invio non confermato. Controlla OneSignal.");}
+   finally {pushLock.current=false;setPushSending(false);}
+ };
+
  const refreshPushStatus = () => {
    const allowed = typeof Notification !== "undefined" && Notification.permission === "granted";
    let registered = false, subscribed = false;
@@ -2910,7 +2939,33 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     >
       Aggiungi news
     </Button>
+    <Button variant={adminSection === "push" ? "secondary" : "outline"} onClick={() => setAdminSection("push")}>Notifiche push</Button>
   </div>
+  {adminSection === "push" ? (
+    <div style={{display:"grid",gap:14}}>
+      <h3 style={{margin:0}}>Centrale notifiche</h3>
+      <p style={{margin:0,fontSize:14}}>Comunicazioni pubbliche: non inserire informazioni riservate ai soci.</p>
+      <Field label="Titolo (max 80 caratteri)">
+        <TextInput value={pushDraft.title} onChange={e=>setPushDraft(d=>({...d,title:e.target.value.slice(0,80)}))}/>
+      </Field>
+      <Field label="Messaggio (max 240 caratteri)">
+        <TextArea value={pushDraft.message} onChange={e=>setPushDraft(d=>({...d,message:e.target.value.slice(0,240)}))}/>
+      </Field>
+      <Field label="Pagina da aprire">
+        <select style={{width:"100%",padding:12,borderRadius:10,color:"#17447E",background:"#fff"}} value={pushDraft.destination} onChange={e=>setPushDraft(d=>({...d,destination:e.target.value}))}>
+          <option value="home">Home</option><option value="agenda">Agenda</option><option value="news">News</option>
+        </select>
+      </Field>
+      <div style={{background:"#FFF5CE",color:"#17447E",padding:16,borderRadius:16,overflowWrap:"anywhere"}}>
+        <div style={{fontSize:12,marginBottom:8}}>ANTEPRIMA · STRACAPP</div>
+        <strong>{pushDraft.title || "Titolo della notifica"}</strong>
+        <div style={{fontSize:14,whiteSpace:"pre-wrap"}}>{pushDraft.message || "Testo della notifica"}</div>
+      </div>
+      <Button variant="outline" disabled={pushSending||!pushDraft.title.trim()||!pushDraft.message.trim()} onClick={()=>void sendPush("test")}>Invia prova al mio dispositivo</Button>
+      <Button disabled={pushSending||!pushDraft.title.trim()||!pushDraft.message.trim()} onClick={()=>void sendPush("all")}>{pushSending?"Invio in corso…":"Invia a tutti gli iscritti"}</Button>
+      {pushResult?<div role="status" style={{fontSize:13,overflowWrap:"anywhere"}}>{pushResult}</div>:null}
+    </div>
+  ):null}
 
   {adminSection === "surveys" ? (
     <div
