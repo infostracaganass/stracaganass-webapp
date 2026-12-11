@@ -505,24 +505,51 @@ const [attendanceConfirmationByEvent, setAttendanceConfirmationByEvent] = useSta
   const sponsorTrackRef = useRef<HTMLDivElement | null>(null);
 const [sponsorScrollDistance, setSponsorScrollDistance] = useState(0);
 
+ const pushSdkReady = useRef(false);
+ const refreshPushStatus = () => {
+   const allowed = typeof Notification !== "undefined" && Notification.permission === "granted";
+   let registered = false, subscribed = false;
+   if (pushSdkReady.current) {
+     try {
+       registered = Boolean(OneSignal.User.PushSubscription.id);
+       subscribed = OneSignal.User.PushSubscription.optedIn === true;
+     } catch {}
+   }
+   setBrowserPermissionGranted(allowed);
+   setDeviceRegistered(registered);
+   setSubscriptionActive(subscribed);
+   const active = allowed && registered && subscribed;
+   setPushEnabled(active);
+   if (active) localStorage.setItem("stracapp_push_enabled","true");
+   else localStorage.removeItem("stracapp_push_enabled");
+   return active;
+ };
  useEffect(() => {
-  async function initOneSignal() {
-    if (typeof window === "undefined") return;
-
-    const appId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
-    if (!appId) return;
-
-    try {
-      await OneSignal.init({
-        appId,
-      });
-    } catch (error) {
-      console.error("Errore inizializzazione OneSignal:", error);
-    }
-  }
-
-  void initOneSignal();
-}, []);
+   let mounted = true;
+   const sync = () => { if (mounted) refreshPushStatus(); };
+   const init = async () => {
+     try {
+       await OneSignal.init({appId: process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID || "dbcc4574-fe7f-4dc2-ac5a-0d3babdfa9b3", safari_web_id:"web.onesignal.auto.57daeefd-2777-4d55-aef6-93b3ff4b973a", notifyButton:{enable:true}});
+       if (!mounted) return;
+       pushSdkReady.current = true;
+       OneSignal.User.PushSubscription.addEventListener("change",sync);
+       OneSignal.Notifications.addEventListener("permissionChange",sync);
+       sync();
+     } catch (e) { console.error("OneSignal init",e); sync(); }
+   };
+   void init();
+   const timer = window.setInterval(sync,5000);
+   window.addEventListener("focus",sync);
+   return () => {
+     mounted=false;
+     window.clearInterval(timer);
+     window.removeEventListener("focus",sync);
+     if(pushSdkReady.current) {
+       OneSignal.User.PushSubscription.removeEventListener("change",sync);
+       OneSignal.Notifications.removeEventListener("permissionChange",sync);
+     }
+   };
+ }, []);
 
   const [eventForm, setEventForm] = useState({
   title: "",
@@ -618,69 +645,6 @@ useEffect(() => {
   };
 }, [sponsorLogos, isMobile, appScreen]);
   
-useEffect(() => {
-  const checkPushStatus = async () => {
-    if (typeof window === "undefined") return;
-
-    const permission =
-      "Notification" in window ? Notification.permission : "default";
-
-    const browserOk = permission === "granted";
-    setBrowserPermissionGranted(browserOk);
-
-    if (!browserOk) {
-      setPushEnabled(false);
-      setDeviceRegistered(false);
-      setSubscriptionActive(false);
-      localStorage.removeItem("stracapp_push_enabled");
-      return;
-    }
-
-    // Stato base browser
-    setPushEnabled(true);
-    localStorage.setItem("stracapp_push_enabled", "true");
-
-    // Controllo OneSignal, se disponibile
-    try {
-      const oneSignal = (window as any).OneSignal;
-
-      if (oneSignal && oneSignal.User && oneSignal.User.PushSubscription) {
-        const optedIn = oneSignal.User.PushSubscription.optedIn === true;
-        const subscriptionId = oneSignal.User.PushSubscription.id;
-
-        setSubscriptionActive(optedIn);
-        setDeviceRegistered(Boolean(subscriptionId));
-        setPushEnabled(optedIn || browserOk);
-      } else {
-        // fallback semplice
-        setDeviceRegistered(browserOk);
-        setSubscriptionActive(browserOk);
-      }
-    } catch (error) {
-      console.error("Errore controllo stato OneSignal:", error);
-      setDeviceRegistered(browserOk);
-      setSubscriptionActive(browserOk);
-    }
-  };
-
-  void checkPushStatus();
-}, []);
-
-  useEffect(() => {
-  const interval = setInterval(() => {
-    if ("Notification" in window) {
-      const permission = Notification.permission;
-
-      if (permission !== "granted") {
-        setPushEnabled(false);
-        localStorage.removeItem("stracapp_push_enabled");
-      }
-    }
-  }, 5000);
-
-  return () => clearInterval(interval);
-}, []);
-
   useEffect(() => {
   if (typeof window === "undefined") return;
 
@@ -821,160 +785,26 @@ const handleInstallClick = async () => {
 };
   
 const enableNotifications = async () => {
-  if (!(typeof window !== "undefined" && "Notification" in window)) {
-    alert("Browser non compatibile con le notifiche.");
-    return;
-  }
-
+  if (!pushSdkReady.current) { alert("Servizio notifiche non ancora disponibile. Riapri l’app e riprova."); return; }
   setLoading(true);
-
   try {
-    const permission = await Notification.requestPermission();
-
-    if (permission !== "granted") {
-      setPushEnabled(false);
-      localStorage.removeItem("stracapp_push_enabled");
-      alert("Permesso notifiche non concesso.");
-      return;
-    }
-
-    await apiFetch<{ ok: true }>("/api/push/subscribe", {
-      method: "POST",
-      body: JSON.stringify({
-        userAgent: navigator.userAgent,
-        platform: navigator.platform,
-        subscription: null
-      })
-    });
-
-   const finalPermission = Notification.permission;
-
-if (finalPermission === "granted") {
-  setBrowserPermissionGranted(true);
-
-  try {
-    const oneSignal = (window as any).OneSignal;
-
-    if (oneSignal && oneSignal.User && oneSignal.User.PushSubscription) {
-      const optedIn = oneSignal.User.PushSubscription.optedIn === true;
-      const subscriptionId = oneSignal.User.PushSubscription.id;
-
-      setDeviceRegistered(Boolean(subscriptionId));
-      setSubscriptionActive(optedIn);
-      setPushEnabled(optedIn);
-    } else {
-      setDeviceRegistered(true);
-      setSubscriptionActive(true);
-      setPushEnabled(true);
-    }
-  } catch {
-    setDeviceRegistered(true);
-    setSubscriptionActive(true);
-    setPushEnabled(true);
-  }
-
-  localStorage.setItem("stracapp_push_enabled", "true");
-  alert("Notifiche attivate correttamente.");
-} else {
-  setBrowserPermissionGranted(false);
-  setPushEnabled(false);
-  setDeviceRegistered(false);
-  setSubscriptionActive(false);
-  localStorage.removeItem("stracapp_push_enabled");
-  alert("Le notifiche non risultano attive sul browser.");
-}
-} catch (err) {
-setPushEnabled(false);
-setBrowserPermissionGranted(false);
-setDeviceRegistered(false);
-setSubscriptionActive(false);
-localStorage.removeItem("stracapp_push_enabled");
-alert(err instanceof Error ? err.message : "Errore attivazione notifiche.");
-} finally {
-setLoading(false);
-}
+    await OneSignal.User.PushSubscription.optIn();
+    const active = refreshPushStatus();
+    alert(active ? "Notifiche attivate correttamente." : "Attivazione non ancora confermata. Controlla i permessi del dispositivo e premi Verifica.");
+  } catch { alert("Impossibile attivare le notifiche. Controlla i permessi del dispositivo."); }
+  finally {setLoading(false);}
 };
-  
+const disableNotifications = async () => {
+  if(!pushSdkReady.current) return;
+  setLoading(true);
+  try { await OneSignal.User.PushSubscription.optOut(); refreshPushStatus(); }
+  catch {alert("Disattivazione non riuscita.");}
+  finally {setLoading(false);}
+};
 const verifyNotifications = async () => {
   setCheckingNotifications(true);
-  setVerificationDone(false);
-
-  try {
-    if (typeof window === "undefined" || !("Notification" in window)) {
-      setBrowserPermissionGranted(false);
-      setDeviceRegistered(false);
-      setSubscriptionActive(false);
-      setPushEnabled(false);
-      setVerificationOk(false);
-      setVerificationDone(true);
-      return;
-    }
-
-    const permission = Notification.permission;
-    const browserOk = permission === "granted";
-
-    setBrowserPermissionGranted(browserOk);
-
-    if (!browserOk) {
-      setDeviceRegistered(false);
-      setSubscriptionActive(false);
-      setPushEnabled(false);
-      localStorage.removeItem("stracapp_push_enabled");
-      setVerificationOk(false);
-      setVerificationDone(true);
-      return;
-    }
-
-    let registered = false;
-    let subscribed = false;
-
-    try {
-      const oneSignal = (window as any).OneSignal;
-
-      if (oneSignal && oneSignal.User && oneSignal.User.PushSubscription) {
-        const optedIn = oneSignal.User.PushSubscription.optedIn === true;
-        const subscriptionId = oneSignal.User.PushSubscription.id;
-
-        registered = Boolean(subscriptionId);
-        subscribed = optedIn;
-
-        setDeviceRegistered(registered);
-        setSubscriptionActive(subscribed);
-        setPushEnabled(subscribed);
-      } else {
-        registered = true;
-        subscribed = true;
-
-        setDeviceRegistered(true);
-        setSubscriptionActive(true);
-        setPushEnabled(true);
-      }
-    } catch {
-      registered = true;
-      subscribed = true;
-
-      setDeviceRegistered(true);
-      setSubscriptionActive(true);
-      setPushEnabled(true);
-    }
-
-    localStorage.setItem("stracapp_push_enabled", "true");
-
-    const allOk = browserOk && registered && subscribed;
-    setVerificationOk(allOk);
-    setVerificationDone(true);
-  } catch (err) {
-    console.error(err);
-    setBrowserPermissionGranted(false);
-    setDeviceRegistered(false);
-    setSubscriptionActive(false);
-    setPushEnabled(false);
-    localStorage.removeItem("stracapp_push_enabled");
-    setVerificationOk(false);
-    setVerificationDone(true);
-  } finally {
-    setCheckingNotifications(false);
-  }
+  try {setVerificationOk(refreshPushStatus());setVerificationDone(true);}
+  finally {setCheckingNotifications(false);}
 };
 
 const loginMembersArea = () => {
@@ -3679,6 +3509,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
             {checkingNotifications ? <Loader2 size={16} /> : null}
             Verifica
           </Button>
+          {pushEnabled ? <Button variant="outline" disabled={loading} onClick={() => void disableNotifications()}>Disattiva notifiche</Button> : null}
         </div>
 
         {!verificationDone ? (
