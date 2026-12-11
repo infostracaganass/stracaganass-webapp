@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   try {
     const response=await fetch("https://api.onesignal.com/notifications?c=push",{
       method:"POST", headers:{"Content-Type":"application/json",Authorization:"Key "+key},
-      body:JSON.stringify({app_id:appId,target_channel:"push",...(p.audience==="test"?{include_subscription_ids:[p.subscriptionId]}:{included_segments:["Subscribed Users"]}),headings:{it:p.title,en:p.title},contents:{it:p.message,en:p.message},url:"https://app.stracaganass.com/?screen="+p.destination,idempotency_key:p.requestId,...(p.sendAfter?{send_after:p.sendAfter}:{})}),
+      body:JSON.stringify({app_id:appId,target_channel:"push",...(p.audience==="test"?{include_subscription_ids:[p.subscriptionId]}:{included_segments:["Total Subscriptions"]}),headings:{it:p.title,en:p.title},contents:{it:p.message,en:p.message},url:"https://app.stracaganass.com/?screen="+p.destination,idempotency_key:p.requestId,...(p.sendAfter?{send_after:p.sendAfter}:{})}),
       signal:AbortSignal.timeout(7000)
     });
     const data=await response.json().catch(()=>null);
