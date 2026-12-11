@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: error.message }, { status: 500 });
   }
 
-  await sendOneSignalNotification("Nuovo evento Stracaganass", parsed.data.title);
+  if (parsed.data.visible === true) await sendOneSignalNotification("Nuovo evento Stracaganass", parsed.data.title).catch(() => console.error("Notifica evento non confermata"));
 
   return NextResponse.json(data);
 }
