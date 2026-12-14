@@ -1492,7 +1492,6 @@ const copyWhatsAppEventText = async (event: EventItem) => {
         </div>
       ) : null}
       <div className="v3-screen" hidden={appScreen !== "home"}>
-        <div id="straca-christmas-countdown" hidden />
         {ENABLE_TOP_ALERT_BANNER && showTopAlertBanner && (
   <div
     style={{
@@ -1623,6 +1622,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
             </div>
           </div>
         </div>
+        <div id="straca-christmas-countdown" hidden />
         {todayBirthdays.length > 0 ? (
   <Card>
     <div style={{ padding: isMobile ? 16 : 24 }}>
