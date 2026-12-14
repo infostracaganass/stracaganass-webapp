@@ -3,7 +3,7 @@
 const mount=document.getElementById("straca-christmas-countdown");
 if(!mount||mount.dataset.ready)return;
 mount.dataset.ready="1";
-const target=Date.parse("2026-12-23T18:30:00+01:00"), end=Date.parse("2027-01-07T00:00:00+01:00");
+const target=Date.parse("2026-12-23T18:30:00+01:00"), end=Date.parse("2027-01-01T18:00:00+01:00");
 if(Date.now()>=end)return;
 const root=mount.attachShadow({mode:"open"});
 root.innerHTML=`<style>
