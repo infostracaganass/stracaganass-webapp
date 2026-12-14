@@ -441,6 +441,13 @@ export default function StracaganassWebApp() {
     const screen = new URLSearchParams(window.location.search).get("screen");
     if (screen === "home" || screen === "agenda" || screen === "news") setAppScreen(screen);
   }, []);
+  useEffect(() => {
+    const script=document.createElement("script");
+    script.src="/christmas-countdown-2026.js";
+    script.async=true;
+    document.body.appendChild(script);
+    return ()=>script.remove();
+  }, []);
   const [config, setConfig] = useState<Config>(DEFAULT_CONFIG);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [browserPermissionGranted, setBrowserPermissionGranted] = useState(false);
@@ -1615,6 +1622,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
             </div>
           </div>
         </div>
+        <div id="straca-christmas-countdown" hidden />
         {todayBirthdays.length > 0 ? (
   <Card>
     <div style={{ padding: isMobile ? 16 : 24 }}>
