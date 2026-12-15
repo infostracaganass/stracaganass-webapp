@@ -28,6 +28,25 @@ a:focus-visible{outline:3px solid white;outline-offset:3px}
 [hidden]{display:none!important}
 @media(max-width:480px){.layout{gap:6px}.gift{font-size:46px}.banner{padding:13px}.copy{flex-basis:100%}}
 </style><section class="banner" aria-label="Video di Natale Stracaganass"><div class="layout"><div class="gift" aria-hidden="true">🎁</div><div class="copy"><div class="eyebrow">STRACA CHRISTMAS SPECIAL 2026</div><h2>Cosa c'è nel pacco?</h2><p id="intro">Il mistero sta per essere svelato...</p><div class="clock" aria-label="Conto alla rovescia"><div class="unit"><span class="num" id="d">–</span><span class="label">Giorni</span></div><div class="unit"><span class="num" id="h">–</span><span class="label">Ore</span></div><div class="unit"><span class="num" id="m">–</span><span class="label">Min</span></div><div class="unit"><span class="num" id="s">–</span><span class="label">Sec</span></div></div><p id="date">23 dicembre · ore 18:30 · Instagram e Facebook</p><div class="links" hidden><a href="https://www.instagram.com/stracaganass/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/Stracaganass" target="_blank" rel="noopener noreferrer">Facebook</a></div></div></div></section>`;
+// Desktop website only: keep the app and mobile layout untouched.
+if(mount.closest(".wp-block-post-content")){
+  const desktop=matchMedia("(min-width: 1024px)");
+  const style=document.createElement("style");
+  style.textContent="@media(min-width:1024px){:host{width:calc(100% - 2 * clamp(16px,4.5vw,64px))!important;max-width:none!important;margin:16px auto!important}.banner{padding:26px 32px}.layout{flex-wrap:nowrap;gap:24px}.gift{font-size:76px;flex:0 0 auto}.copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:32px;align-items:center;text-align:left}.eyebrow,h2,#intro{grid-column:1}.eyebrow{grid-row:1}h2{grid-row:2}#intro{grid-row:3}.clock{grid-column:2;grid-row:1 / span 2;width:100%;max-width:420px;margin:0 auto;text-align:center}#date{grid-column:2;grid-row:3;text-align:center}.links{grid-column:2;grid-row:1 / span 2;margin:0;align-self:center}}";
+  root.appendChild(style);
+  // WordPress theme constrains direct children; match the full-width section below.
+  const apply=()=>{
+    if(desktop.matches){
+      mount.style.setProperty("max-width","none","important");
+      mount.style.setProperty("width","calc(100% - 2 * clamp(16px, 4.5vw, 64px))","important");
+    }else{
+      mount.style.removeProperty("max-width");
+      mount.style.removeProperty("width");
+    }
+  };
+  apply();
+  desktop.addEventListener("change",apply);
+}
 let timer;
 const update=()=>{
 const now=Date.now();
