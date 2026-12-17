@@ -1,8 +1,9 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {Bot,X,Send,RefreshCw} from "lucide-react";
+import {WEB_SOURCES,OFFICIAL_LINKS} from "@/lib/stracai-sources";
 type Message={role:"user"|"assistant";text:string;sources?:{label:string;url:string}[]};
-type Settings={enabled:boolean;web_enabled:boolean;welcome:string;knowledge:string;daily_limit:number;visitor_limit:number};
+type Settings={enabled:boolean;web_enabled:boolean;welcome:string;knowledge:string;daily_limit:number;visitor_limit:number;external_enabled?:boolean;external_show_links?:boolean;external_source_ids?:string[]};
 const fallback="Uè! Sono la StracAI. Cosa vuoi sapere della Straca?";
 async function request(path:string,options?:RequestInit){
  const r=await fetch(path,{cache:"no-store",...options,headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(30000)});
@@ -56,6 +57,15 @@ export function StracAIAdmin(){
  {cfg?<><div>Richieste riservate oggi (UTC): {used} / {cfg.daily_limit}</div><div>{configured?"Collegamento configurato (da testare).":"Attivazione server non confermata."}</div>
  <label><input type="checkbox" checked={cfg.enabled} disabled={!configured||busy} onChange={e=>setCfg({...cfg,enabled:e.target.checked})}/> StracAI attiva</label>
  <label><input type="checkbox" checked={cfg.web_enabled} onChange={e=>setCfg({...cfg,web_enabled:e.target.checked})}/> Consulta homepage pubblica Stracaganass</label>
+ {typeof cfg.external_enabled==="boolean"?<div style={{display:"grid",gap:8,border:"1px solid #DCE7F4",borderRadius:12,padding:12}}>
+ <strong>Fonti web esterne autorizzate</strong>
+ <label><input type="checkbox" checked={cfg.external_enabled} onChange={e=>setCfg({...cfg,external_enabled:e.target.checked})}/> Consulta fonti esterne</label>
+ <label><input type="checkbox" checked={cfg.external_show_links!==false} onChange={e=>setCfg({...cfg,external_show_links:e.target.checked})}/> Mostra link delle fonti esterne consultate</label>
+ {WEB_SOURCES.map(s=><label key={s.id}><input type="checkbox" checked={(cfg.external_source_ids??[]).includes(s.id)} onChange={e=>setCfg({...cfg,external_source_ids:e.target.checked?[...new Set([...(cfg.external_source_ids??[]),s.id])]:(cfg.external_source_ids??[]).filter(id=>id!==s.id)})}/> <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></label>)}
+ <small>Massimo due pagine per domanda. Le fonti possono essere disattivate individualmente.</small>
+ <strong>Link ufficiali (social e Maps: solo collegamenti)</strong>
+ {OFFICIAL_LINKS.map(s=><a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>)}
+ </div>:<small>Fonti esterne: aggiornamento database 1.1 necessario.</small>}
  <label>Messaggio di benvenuto<input style={inputStyle} maxLength={300} value={cfg.welcome} onChange={e=>setCfg({...cfg,welcome:e.target.value})}/></label>
  <label>Conoscenze e FAQ pubbliche<textarea style={inputStyle} rows={6} maxLength={4000} value={cfg.knowledge} onChange={e=>setCfg({...cfg,knowledge:e.target.value})}/></label>
  <label>Limite giornaliero complessivo (1–100)<input style={inputStyle} type="number" min={1} max={100} value={cfg.daily_limit} onChange={e=>setCfg({...cfg,daily_limit:Number(e.target.value)})}/></label>

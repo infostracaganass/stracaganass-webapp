@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/admin";
 import { z } from "zod";
+import {DEFAULT_SOURCE_IDS} from "@/lib/stracai-sources";
 export const dynamic="force-dynamic";
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{"Cache-Control":"no-store"}});
 const allowed=async()=>Boolean(process.env.ADMIN_COOKIE_SECRET)&&await isAdminAuthenticated();
-const schema=z.object({enabled:z.boolean(),web_enabled:z.boolean(),welcome:z.string().trim().min(1).max(300),knowledge:z.string().max(4000),daily_limit:z.number().int().min(1).max(100),visitor_limit:z.number().int().min(1).max(10)});
+const schema=z.object({enabled:z.boolean(),web_enabled:z.boolean(),welcome:z.string().trim().min(1).max(300),knowledge:z.string().max(4000),daily_limit:z.number().int().min(1).max(100),visitor_limit:z.number().int().min(1).max(10),external_enabled:z.boolean().optional(),external_show_links:z.boolean().optional(),external_source_ids:z.array(z.string().refine(v=>DEFAULT_SOURCE_IDS.some(id=>id===v))).max(DEFAULT_SOURCE_IDS.length).optional()});
 export async function GET(){
  if(!await allowed())return reply({message:"Non autorizzato."},401);
  const day=new Date().toISOString().slice(0,10);
