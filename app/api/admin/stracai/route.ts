@@ -10,7 +10,14 @@ export async function GET(){
  if(!await allowed())return reply({message:"Non autorizzato."},401);
  const day=new Date().toISOString().slice(0,10);
  const [cfg,usage]=await Promise.all([db.from("stracai_settings").select("*").eq("id",1).single(),db.from("stracai_usage").select("attempts").eq("day",day)]);
- if(cfg.error||usage.error)return reply({message:"Configurazione database StracAI mancante o non disponibile."},503);
+ if(cfg.error||usage.error){
+   const details=[{table:"stracai_settings",error:cfg.error},{table:"stracai_usage",error:usage.error}].filter(x=>x.error).map(x=>{
+     const code=String(x.error?.code||"UNKNOWN").replace(/[^A-Za-z0-9_-]/g,"").slice(0,32);
+     const hint=code==="42501"?"permessi insufficienti":code==="PGRST205"||code==="42P01"?"tabella non trovata":code==="PGRST116"?"riga di configurazione assente o non univoca":code==="PGRST106"?"schema non esposto": "errore database o API";
+     return x.table+": "+code+" ("+hint+")";
+   });
+   return reply({message:"Diagnostica StracAI — "+details.join("; ")},503);
+ }
  return reply({settings:cfg.data,used:usage.data.reduce((n,r)=>n+Number(r.attempts),0),configured:Boolean(process.env.CLOUDFLARE_ACCOUNT_ID&&process.env.CLOUDFLARE_API_TOKEN&&process.env.STRACAI_FREE_CONFIRMED==="true")});
 }
 export async function PATCH(req:NextRequest){
