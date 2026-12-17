@@ -1487,7 +1487,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
           <img src="/logo-stracaganass.png" alt="" />
           <span><strong>StracAPP</strong><small>STRACAGANASS · DAL 1981</small></span>
         </button>
-        <div style={{display:"flex",gap:6,alignItems:"center",flexShrink:0}}><button type="button" className="v3-icon-button" aria-label="StracAI" title="StracAI" onClick={()=>setStracaiOpen(true)} style={{background:"#FFF5CE"}}><Bot size={21}/></button><button type="button" className="v3-icon-button" aria-label="Notifiche" onClick={() => { setNotificationsPanelOpen(true); navigateApp("more"); }}><Bell size={21} /></button></div>
+        <div style={{display:"flex",gap:6,alignItems:"center",flexShrink:0}}><button type="button" className="v3-icon-button stracai-launch" aria-label="StracAI" title="StracAI" onClick={()=>setStracaiOpen(true)}><Bot size={21}/></button><button type="button" className="v3-icon-button" aria-label="Notifiche" onClick={() => { setNotificationsPanelOpen(true); navigateApp("more"); }}><Bell size={21} /></button></div>
       </header>
             {error ? (
         <div style={{ marginTop: 16, color: "#C92736", background: "#fef2f2", border: "1px solid #fecaca", padding: 14, borderRadius: 16 }}>

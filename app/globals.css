@@ -142,3 +142,10 @@ ul {
   .straca-app .stracai-dialog .stracai-close:focus:not(:focus-visible) { outline: none; }
   .straca-app .stracai-dialog .stracai-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 5px; }
 }
+
+/* StracAI launcher and app-only desktop countdown alignment */
+.straca-v3 .stracai-launch { background:#C92736; color:#fff; }
+@media(hover:hover){.straca-v3 .stracai-launch:hover {background:#AD202E;}}
+@media(min-width:1024px){
+  .straca-v3 #straca-christmas-countdown:not([hidden]) {width:100%;max-width:none;min-width:0;margin-inline:0;justify-self:stretch;}
+}
