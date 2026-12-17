@@ -10,22 +10,40 @@ async function request(path:string,options?:RequestInit){
 }
 export function StracAIChat({open,onClose}:{open:boolean;onClose:()=>void}){
  const [enabled,setEnabled]=useState(false),[ready,setReady]=useState(false),[welcome,setWelcome]=useState(fallback),[question,setQuestion]=useState(""),[messages,setMessages]=useState<Message[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState("");
- const dialog=useRef<HTMLDialogElement>(null),bottom=useRef<HTMLDivElement>(null),lock=useRef(false);
+ const dialog=useRef<HTMLDialogElement>(null),messagesPane=useRef<HTMLDivElement>(null),heading=useRef<HTMLDivElement>(null),lock=useRef(false);
  useEffect(()=>{if(!open)return;setReady(false);setError("");request("/api/stracai").then(j=>{setEnabled(j.enabled);setWelcome(j.welcome);}).catch(()=>setEnabled(false)).finally(()=>setReady(true));},[open]);
- useEffect(()=>{const d=dialog.current;if(!d)return;if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close();},[open]);
- useEffect(()=>{if(open)bottom.current?.scrollIntoView({block:"nearest"});},[messages,busy,open]);
+ useEffect(()=>{
+  const d=dialog.current;if(!d||!open)return;
+  const root=document.documentElement,body=document.body;
+  const x=window.scrollX,y=window.scrollY;
+  const previous={overflow:root.style.overflow,position:body.style.position,top:body.style.top,left:body.style.left,width:body.style.width,paddingRight:body.style.paddingRight};
+  const scrollbar=Math.max(0,window.innerWidth-root.clientWidth);
+  const padding=parseFloat(getComputedStyle(body).paddingRight)||0;
+  root.style.overflow="hidden";
+  body.style.position="fixed";body.style.top=-y+"px";body.style.left=-x+"px";body.style.width="100%";
+  if(scrollbar)body.style.paddingRight=(padding+scrollbar)+"px";
+  if(!d.open)d.showModal();
+  if(window.matchMedia("(max-width: 600px), (hover: none) and (pointer: coarse)").matches)heading.current?.focus({preventScroll:true});
+  return ()=>{
+   if(d.open)d.close();
+   root.style.overflow=previous.overflow;
+   body.style.position=previous.position;body.style.top=previous.top;body.style.left=previous.left;body.style.width=previous.width;body.style.paddingRight=previous.paddingRight;
+   window.scrollTo({left:x,top:y,behavior:"instant"});
+  };
+ },[open]);
+ useEffect(()=>{if(open&&messagesPane.current)messagesPane.current.scrollTop=messagesPane.current.scrollHeight;},[messages,busy,error,open]);
  async function send(q:string){q=q.trim();if(!q||q.length>500||lock.current||!enabled)return;lock.current=true;setBusy(true);setError("");setQuestion("");setMessages(m=>[...m,{role:"user" as const,text:q}].slice(-20));
  try{const j=await request("/api/stracai",{method:"POST",body:JSON.stringify({question:q})});setMessages(m=>[...m,{role:"assistant",text:j.answer,sources:j.sources}]);}catch(e){setError(e instanceof Error?e.message:"Servizio non disponibile.");}finally{lock.current=false;setBusy(false);}}
- return <dialog ref={dialog} onCancel={e=>{e.preventDefault();onClose();}} aria-label="StracAI" style={{padding:0,border:"1px solid #DCE7F4",borderRadius:22,width:"min(94vw,560px)",maxHeight:"86dvh",color:"#17447E",background:"white",boxShadow:"0 12px 60px #17447e44"}}>
- <div style={{display:"flex",alignItems:"center",gap:12,background:"#17447E",color:"white",padding:16}}><Bot color="#FFD647" size={30}/><div style={{flex:1}}><div style={{fontSize:21,fontWeight:600}}>StracAI</div><small>L’intelligenza artificialmente straca.</small></div><button type="button" aria-label="Chiudi StracAI" onClick={onClose} style={{background:"transparent",border:0,color:"white",cursor:"pointer"}}><X/></button></div>
- <div style={{padding:14,maxHeight:"45dvh",overflowY:"auto",display:"grid",gap:10}}><div style={{background:"#EAF3FF",padding:12,borderRadius:14}}>{welcome}</div>
+ return <dialog ref={dialog} className="stracai-dialog" onCancel={e=>{e.preventDefault();onClose();}} aria-label="StracAI" style={{padding:0,border:"1px solid #DCE7F4",borderRadius:22,width:"min(94vw,560px)",maxHeight:"86dvh",color:"#17447E",background:"white",boxShadow:"0 12px 60px #17447e44"}}>
+ <div style={{display:"flex",alignItems:"center",gap:12,background:"#17447E",color:"white",padding:16}}><Bot color="#FFD647" size={30}/><div ref={heading} tabIndex={-1} className="stracai-heading" style={{flex:1,fontSize:21,fontWeight:600}}>StracAI</div><button type="button" className="stracai-close" aria-label="Chiudi StracAI" onClick={onClose} style={{background:"transparent",border:0,color:"white",cursor:"pointer"}}><X/></button></div>
+ <div ref={messagesPane} className="stracai-messages" style={{padding:14,maxHeight:"45dvh",overflowY:"auto",display:"grid",gap:10}}><div style={{background:"#EAF3FF",padding:12,borderRadius:14}}>{welcome}</div>
  {!ready?<p>Caricamento…</p>:!enabled?<p>La StracAI è temporaneamente non disponibile.</p>:null}
  {messages.map((m,i)=><div key={i} style={{justifySelf:m.role==="user"?"end":"start",maxWidth:"94%",background:m.role==="user"?"#FFF5CE":"#EAF3FF",borderRadius:14,padding:12,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{m.text}{m.sources?.length?<div style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:8,fontSize:12}}>{m.sources.map(s=><a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>)}</div>:null}</div>)}
- {busy?<small>La StracAI sta pensando…</small>:null}{error?<p role="alert" style={{color:"#C92736"}}>{error}</p>:null}<div ref={bottom}/>
+ {busy?<small>La StracAI sta pensando…</small>:null}{error?<p role="alert" style={{color:"#C92736"}}>{error}</p>:null}
  </div>
- {enabled&&ready?<div style={{padding:14,borderTop:"1px solid #DCE7F4"}}>{messages.length===0?<div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:10}}>{["Prossime uscite","Chi siete?","Ultime news","Come contattarvi?"].map(q=><button key={q} type="button" onClick={()=>void send(q)} disabled={busy} style={{border:"1px solid #DCE7F4",background:"white",color:"#17447E",borderRadius:20,padding:"7px 10px",cursor:"pointer"}}>{q}</button>)}</div>:null}
+ {enabled&&ready?<div style={{padding:14,borderTop:"1px solid #DCE7F4"}}>
  <form onSubmit={e=>{e.preventDefault();void send(question);}} style={{display:"flex",gap:8}}><input aria-label="Domanda" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={500} placeholder="Chiedi qualcosa alla StracAI…" style={{flex:1,minWidth:0,padding:10,border:"1px solid #DCE7F4",borderRadius:12,fontSize:16}}/><button type="submit" disabled={busy||!question.trim()} aria-label="Invia" style={{background:"#FFD647",color:"#17447E",border:0,borderRadius:12,padding:12}}><Send size={19}/></button></form>
- <small style={{display:"block",marginTop:8,color:"#64748b"}}>Risposte IA, possibili errori. Non inserire dati personali. Le domande sono elaborate da Cloudflare. Ogni domanda è indipendente.</small></div>:null}
+ <small style={{display:"block",marginTop:8,color:"#64748b"}}>Risposte IA, possibili errori.</small><details style={{fontSize:12,color:"#64748b",marginTop:3}}><summary style={{cursor:"pointer"}}>Info e privacy</summary><div>Le domande sono elaborate da Cloudflare. Evita di condividere dati personali. Ogni domanda è indipendente.</div></details></div>:null}
  </dialog>;
 }
 export function StracAIAdmin(){
