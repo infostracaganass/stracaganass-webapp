@@ -12,8 +12,10 @@ export async function GET(){
  return reply({enabled:!error&&data?.enabled===true,welcome:data?.welcome||"Uè! Cosa vuoi sapere della Straca?"});
 }
 export async function POST(req:NextRequest){
- const account=process.env.CLOUDFLARE_ACCOUNT_ID,token=process.env.CLOUDFLARE_API_TOKEN,secret=process.env.ADMIN_COOKIE_SECRET;
+ const account=process.env.CLOUDFLARE_ACCOUNT_ID?.trim(),token=process.env.CLOUDFLARE_API_TOKEN?.trim(),secret=process.env.ADMIN_COOKIE_SECRET;
  if(!account||!token||!secret||process.env.STRACAI_FREE_CONFIRMED!=="true")return reply({message:"StracAI non ancora disponibile."},503);
+ if(!/^[a-fA-F0-9]{32}$/.test(account)){console.error("StracAI invalid account ID format");return reply({message:"StracAI configurazione non valida (CF1)."},503);}
+ if(!/^[A-Za-z0-9_-]+$/.test(token)){console.error("StracAI invalid API token format");return reply({message:"StracAI configurazione non valida (CF2)."},503);}
  if(req.headers.get("origin")!==req.nextUrl.origin)return reply({message:"Richiesta non autorizzata."},403);
  if(Number(req.headers.get("content-length")||0)>4096)return reply({message:"Domanda troppo lunga."},413);
  const raw=await req.text();if(raw.length>4096)return reply({message:"Domanda troppo lunga."},413);
@@ -52,8 +54,17 @@ export async function POST(req:NextRequest){
  const res=await fetch("https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(account)+"/ai/run/@cf/google/gemma-4-26b-a4b-it",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:system},{role:"user",content:"DATI PUBBLICI: "+context+"\nDOMANDA: "+parsed.data.question}],max_completion_tokens:220,temperature:0.3,stream:false,store:false}),signal:AbortSignal.timeout(18000),cache:"no-store"});
  if(res.status===429)return reply({message:exhausted},429);
  if(!res.ok){console.error("StracAI provider HTTP",res.status);return reply({message:"StracAI temporaneamente non disponibile (AI"+res.status+")."},503);}
- const result=await res.json();const answer=result?.result?.choices?.[0]?.message?.content??result?.result?.response;
+ let result;
+ try{result=await res.json();}catch(e){console.error("StracAI provider response not JSON",res.status);return reply({message:"StracAI risposta non leggibile (AI5)."},503);}
+ const answer=result?.result?.choices?.[0]?.message?.content??result?.result?.response;
  if(!result.success||typeof answer!=="string"||!answer.trim()){console.error("StracAI invalid or empty provider response");return reply({message:"Nessuna risposta disponibile (AI2)."},503);}
  return reply({answer:answer.slice(0,2000),sources});
- }catch(e){const timeout=e instanceof Error&&(e.name==="TimeoutError"||e.name==="AbortError");console.error("StracAI provider failure",timeout?"timeout":"transport");return reply({message:"StracAI temporaneamente non disponibile ("+(timeout?"AI3":"AI4")+")."},503);}
+ }catch(e){const timeout=e instanceof Error&&(e.name==="TimeoutError"||e.name==="AbortError");
+ const cause=e instanceof Error?e.cause:undefined;
+ const rawCode=cause&&typeof cause==="object"&&"code" in cause?cause.code:undefined;
+ const known=["ENOTFOUND","EAI_AGAIN","ECONNRESET","ECONNREFUSED","ETIMEDOUT","UND_ERR_CONNECT_TIMEOUT","UND_ERR_HEADERS_TIMEOUT","UND_ERR_SOCKET","UND_ERR_BODY_TIMEOUT","CERT_HAS_EXPIRED","UNABLE_TO_VERIFY_LEAF_SIGNATURE"];
+ const code=typeof rawCode==="string"&&known.includes(rawCode)?rawCode:"UNKNOWN";
+ const kind=e instanceof TypeError?"TypeError":e instanceof RangeError?"RangeError":"Other";
+ console.error("StracAI provider failure",timeout?"timeout":kind,code);
+ return reply({message:"StracAI temporaneamente non disponibile ("+(timeout?"AI3":"AI4-"+code)+")."},503);}
 }
