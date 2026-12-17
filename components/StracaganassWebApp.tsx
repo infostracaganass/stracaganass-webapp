@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { StracAIChat, StracAIAdmin } from "./StracAI";
 import { getTodayBirthdays } from "@/lib/birthdays";
 import { motion } from "framer-motion";
 import {
   Bell,
+  Bot,
   Home,
   Menu,
   UserRound,
@@ -488,7 +490,8 @@ const unreadMemory=useRef<Record<string,{known:string[],pending:Record<string,nu
   const [showAdminPassword, setShowAdminPassword] = useState(false);
   const [adminPanelOpen, setAdminPanelOpen] = useState(false);
   const [membersAreaOpen, setMembersAreaOpen] = useState(false);
-  const [adminSection, setAdminSection] = useState<"surveys" | "events" | "news" | "push">("surveys");
+  const [stracaiOpen,setStracaiOpen]=useState(false);
+  const [adminSection, setAdminSection] = useState<"surveys" | "events" | "news" | "push" | "stracai">("surveys");
 const [memberLoggedIn, setMemberLoggedIn] = useState(false);
 const [memberPassword, setMemberPassword] = useState("");
 const [memberError, setMemberError] = useState("");
@@ -1484,7 +1487,7 @@ const copyWhatsAppEventText = async (event: EventItem) => {
           <img src="/logo-stracaganass.png" alt="" />
           <span><strong>StracAPP</strong><small>STRACAGANASS · DAL 1981</small></span>
         </button>
-        <button type="button" className="v3-icon-button" aria-label="Notifiche" onClick={() => { setNotificationsPanelOpen(true); navigateApp("more"); }}><Bell size={21} /></button>
+        <div style={{display:"flex",gap:6,alignItems:"center",flexShrink:0}}><button type="button" className="v3-icon-button" aria-label="StracAI" title="StracAI" onClick={()=>setStracaiOpen(true)} style={{background:"#FFF5CE"}}><Bot size={21}/></button><button type="button" className="v3-icon-button" aria-label="Notifiche" onClick={() => { setNotificationsPanelOpen(true); navigateApp("more"); }}><Bell size={21} /></button></div>
       </header>
             {error ? (
         <div style={{ marginTop: 16, color: "#C92736", background: "#fef2f2", border: "1px solid #fecaca", padding: 14, borderRadius: 16 }}>
@@ -2926,7 +2929,9 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
       Aggiungi news
     </Button>
     <Button variant={adminSection === "push" ? "secondary" : "outline"} onClick={() => setAdminSection("push")}>Notifiche push</Button>
+    <Button variant={adminSection === "stracai" ? "secondary" : "outline"} onClick={() => setAdminSection("stracai")}>StracAI</Button>
   </div>
+  {adminSection === "stracai" ? <StracAIAdmin/> : null}
   {adminSection === "push" ? (
     <div style={{display:"grid",gap:14}}>
       <h3 style={{margin:0}}>Centrale notifiche</h3>
@@ -3702,6 +3707,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
 ) : null}
         </section>
       </div>
+      <StracAIChat open={stracaiOpen} onClose={()=>setStracaiOpen(false)}/>
       <nav className="v3-nav" aria-label="Navigazione principale">
         <div>{navigation.map(({key,label,Icon}) => {
           const unread=(key==="agenda"&&hasNewEvents&&appScreen!=="agenda")||(key==="news"&&hasNewNews&&appScreen!=="news");
