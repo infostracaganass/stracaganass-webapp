@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {Bot,X,Send,RefreshCw} from "lucide-react";
 import {WEB_SOURCES,OFFICIAL_LINKS} from "@/lib/stracai-sources";
 type Message={role:"user"|"assistant";text:string;sources?:{label:string;url:string}[]};
-type Settings={enabled:boolean;web_enabled:boolean;welcome:string;knowledge:string;daily_limit:number;visitor_limit:number;stracapedia_enabled?:boolean;external_enabled?:boolean;external_show_links?:boolean;external_source_ids?:string[]};
+type Settings={enabled:boolean;web_enabled:boolean;welcome:string;knowledge:string;daily_limit:number;visitor_limit:number;ai_model?:"gemma"|"apertus";stracapedia_enabled?:boolean;external_enabled?:boolean;external_show_links?:boolean;external_source_ids?:string[]};
 const fallback="Uè! Sono la StracAI. Cosa vuoi sapere della Straca?";
 async function request(path:string,options?:RequestInit){
  const r=await fetch(path,{cache:"no-store",...options,headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(30000)});
@@ -48,14 +48,15 @@ export function StracAIChat({open,onClose}:{open:boolean;onClose:()=>void}){
  </dialog>;
 }
 export function StracAIAdmin(){
- const [cfg,setCfg]=useState<Settings|null>(null),[used,setUsed]=useState(0),[configured,setConfigured]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
- const load=async()=>{setBusy(true);try{const j=await request("/api/admin/stracai");setCfg(j.settings);setUsed(j.used);setConfigured(j.configured);setMsg("");}catch(e){setMsg(e instanceof Error?e.message:"Errore");}finally{setBusy(false);}};
+ const [cfg,setCfg]=useState<Settings|null>(null),[used,setUsed]=useState(0),[configured,setConfigured]=useState(false),[apertusAvailable,setApertusAvailable]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
+ const load=async()=>{setBusy(true);try{const j=await request("/api/admin/stracai");setCfg(j.settings);setUsed(j.used);setConfigured(j.configured);setApertusAvailable(j.apertusAvailable===true);setMsg("");}catch(e){setMsg(e instanceof Error?e.message:"Errore");}finally{setBusy(false);}};
  useEffect(()=>{void load();},[]);
  const save=async()=>{if(!cfg)return;setBusy(true);try{await request("/api/admin/stracai",{method:"PATCH",body:JSON.stringify(cfg)});setMsg("Impostazioni salvate.");}catch(e){setMsg(e instanceof Error?e.message:"Errore");}finally{setBusy(false);}};
  const inputStyle={padding:10,borderRadius:10,border:"1px solid #DCE7F4",width:"100%",color:"#17447E",fontSize:16};
  return <div style={{display:"grid",gap:12}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><strong>StracAI · gestione</strong><button type="button" disabled={busy} onClick={()=>void load()} aria-label="Aggiorna statistiche"><RefreshCw size={16}/></button></div>
  {cfg?<><div>Richieste riservate oggi (UTC): {used} / {cfg.daily_limit}</div><div>{configured?"Collegamento configurato (da testare).":"Attivazione server non confermata."}</div>
  <label><input type="checkbox" checked={cfg.enabled} disabled={!configured||busy} onChange={e=>setCfg({...cfg,enabled:e.target.checked})}/> StracAI attiva</label>
+ {cfg.ai_model!==undefined?<div style={{display:"grid",gap:6,border:"1px solid #DCE7F4",borderRadius:12,padding:12}}><strong>Motore IA</strong><label><input type="radio" name="stracai-model" checked={cfg.ai_model==="gemma"} onChange={()=>setCfg({...cfg,ai_model:"gemma"})}/> Google Gemma 4</label><label><input type="radio" name="stracai-model" disabled={!apertusAvailable} checked={cfg.ai_model==="apertus"} onChange={()=>setCfg({...cfg,ai_model:"apertus"})}/> Apertus 1.5 8B · Svizzera</label><small>{apertusAvailable?"Accesso gratuito dichiarato dal gestore; modello da collaudare.":"Apertus: accesso gratuito non ancora confermato."}</small></div>:<small>Selettore IA: aggiornamento database 1.1.2 necessario.</small>}
  <label><input type="checkbox" checked={cfg.web_enabled} onChange={e=>setCfg({...cfg,web_enabled:e.target.checked})}/> Consulta homepage pubblica Stracaganass</label>
  {typeof cfg.stracapedia_enabled==="boolean"?<div style={{display:"grid",gap:6,border:"1px solid #DCE7F4",borderRadius:12,padding:12}}><strong>STRACAPEDIA · Base di conoscenza</strong><label><input type="checkbox" checked={cfg.stracapedia_enabled} onChange={e=>setCfg({...cfg,stracapedia_enabled:e.target.checked})}/> Consulta STRACAPEDIA</label><a href="https://stracaganass.com/stracai-knowledge/" target="_blank" rel="noopener noreferrer">Apri la base di conoscenza</a><small>Seleziona i passaggi pertinenti della pagina pubblica. Aggiornamenti automatici, cache fino a 15 minuti per istanza.</small></div>:<small>STRACAPEDIA: aggiornamento database 1.1.1 necessario.</small>}
  {typeof cfg.external_enabled==="boolean"?<div style={{display:"grid",gap:8,border:"1px solid #DCE7F4",borderRadius:12,padding:12}}>
