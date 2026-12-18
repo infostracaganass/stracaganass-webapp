@@ -1,5 +1,4 @@
-// Public, fixed WordPress page. No user-controlled fetch destinations.
-export const STRACAPEDIA_URL="https://stracaganass.com/stracai-knowledge/";
+// Private server-side knowledge snapshot. Never expose to the client.
 type Passage={heading:string,text:string};
 let cached:{passages:Passage[],expires:number}|undefined;
 let pending:Promise<Passage[]>|undefined;
@@ -32,15 +31,11 @@ export function parseKnowledge(html:string):Passage[]{
  return passages;
 }
 async function fetchPassages():Promise<Passage[]>{
- try{
-  const r=await fetch(STRACAPEDIA_URL,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(4000),headers:{Accept:"text/html","User-Agent":"StracAI/1.1.1 (+https://stracaganass.com/)"}});
-  if(!r.ok||!r.headers.get("content-type")?.includes("text/html")||!r.body)return [];
-  const reader=r.body.getReader(),decoder=new TextDecoder();let size=0,html="";
-  try{while(true){const part=await reader.read();if(part.done){html+=decoder.decode();break;}size+=part.value.length;if(size>1500000)return [];html+=decoder.decode(part.value,{stream:true});}}finally{await reader.cancel().catch(()=>{});}
-  const passages=parseKnowledge(html);
-  if(passages.length)cached={passages,expires:Date.now()+15*60*1000};
-  return passages;
- }catch{return [];}
+ const html=process.env.STRACAI_PRIVATE_KNOWLEDGE_HTML;
+ if(!html||html.length>1500000)return [];
+ const passages=parseKnowledge(html);
+ if(passages.length)cached={passages,expires:Date.now()+15*60*1000};
+ return passages;
 }
 async function getPassages(){
  if(cached&&cached.expires>Date.now())return cached.passages;
