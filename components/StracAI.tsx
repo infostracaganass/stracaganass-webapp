@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {Bot,X,Send,RefreshCw} from "lucide-react";
 import {WEB_SOURCES,OFFICIAL_LINKS} from "@/lib/stracai-sources";
 type Message={role:"user"|"assistant";text:string;sources?:{label:string;url:string}[]};
-type Settings={enabled:boolean;web_enabled:boolean;welcome:string;knowledge:string;daily_limit:number;visitor_limit:number;external_enabled?:boolean;external_show_links?:boolean;external_source_ids?:string[]};
+type Settings={enabled:boolean;web_enabled:boolean;welcome:string;knowledge:string;daily_limit:number;visitor_limit:number;stracapedia_enabled?:boolean;external_enabled?:boolean;external_show_links?:boolean;external_source_ids?:string[]};
 const fallback="Uè! Sono la StracAI. Cosa vuoi sapere della Straca?";
 async function request(path:string,options?:RequestInit){
  const r=await fetch(path,{cache:"no-store",...options,headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(30000)});
@@ -57,6 +57,7 @@ export function StracAIAdmin(){
  {cfg?<><div>Richieste riservate oggi (UTC): {used} / {cfg.daily_limit}</div><div>{configured?"Collegamento configurato (da testare).":"Attivazione server non confermata."}</div>
  <label><input type="checkbox" checked={cfg.enabled} disabled={!configured||busy} onChange={e=>setCfg({...cfg,enabled:e.target.checked})}/> StracAI attiva</label>
  <label><input type="checkbox" checked={cfg.web_enabled} onChange={e=>setCfg({...cfg,web_enabled:e.target.checked})}/> Consulta homepage pubblica Stracaganass</label>
+ {typeof cfg.stracapedia_enabled==="boolean"?<div style={{display:"grid",gap:6,border:"1px solid #DCE7F4",borderRadius:12,padding:12}}><strong>STRACAPEDIA · Base di conoscenza</strong><label><input type="checkbox" checked={cfg.stracapedia_enabled} onChange={e=>setCfg({...cfg,stracapedia_enabled:e.target.checked})}/> Consulta STRACAPEDIA</label><a href="https://stracaganass.com/stracai-knowledge/" target="_blank" rel="noopener noreferrer">Apri la base di conoscenza</a><small>Seleziona i passaggi pertinenti della pagina pubblica. Aggiornamenti automatici, cache fino a 15 minuti per istanza.</small></div>:<small>STRACAPEDIA: aggiornamento database 1.1.1 necessario.</small>}
  {typeof cfg.external_enabled==="boolean"?<div style={{display:"grid",gap:8,border:"1px solid #DCE7F4",borderRadius:12,padding:12}}>
  <strong>Fonti web esterne autorizzate</strong>
  <label><input type="checkbox" checked={cfg.external_enabled} onChange={e=>setCfg({...cfg,external_enabled:e.target.checked})}/> Consulta fonti esterne</label>
