@@ -15,7 +15,7 @@ const {data,error}=await db.from("shop_stock").select("sku,quantity");
 return error?reply(req,{enabled:false},503):reply(req,{enabled:true,stock:data});
 }
 const str=z.string().trim().min(1).max(120);
-const schema=z.object({requestId:z.string().uuid(),customer:z.object({firstName:str,lastName:str,address:str,postcode:z.string().regex(/^\d{4}$/),city:str,email:z.string().trim().email().max(200),note:z.string().trim().max(500).optional()}),items:z.record(z.enum(["XS","S","M","L","XL","XXL","3XL","Pins"]),z.number().int().min(1).max(50)),consent:z.literal(true),website:z.literal("").optional()}).strict();
+const schema=z.object({requestId:z.string().uuid(),customer:z.object({firstName:str,lastName:str,address:str,postcode:z.string().regex(/^\d{4}$/),city:str,email:z.string().trim().email().max(200),note:z.string().trim().max(500).optional()}),items:z.record(z.enum(["XS","S","M","L","XL","XXL","3XL","4XL","Pins"]),z.number().int().min(1).max(50)),consent:z.literal(true),website:z.literal("").optional()}).strict();
 export async function POST(req:NextRequest){
 if(process.env.STRACA_SHOP_ENABLED!=="true")return reply(req,{message:"Shop non ancora aperto."},503);
 if(!origins.includes(req.headers.get("origin")||""))return reply(req,{message:"Origine non autorizzata."},403);
