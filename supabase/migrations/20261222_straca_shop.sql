@@ -1,10 +1,10 @@
 -- Run once in Supabase SQL editor. No existing tables are modified.
 begin;
 create table if not exists public.shop_stock (
- sku text primary key check(sku in ('XS','S','M','L','XL','XXL','3XL','Pins')),
+ sku text primary key check(sku in ('XS','S','M','L','XL','XXL','3XL','4XL','Pins')),
  quantity integer not null check(quantity>=0)
 );
-insert into public.shop_stock(sku,quantity) values ('XS',1),('S',8),('M',7),('L',4),('XL',6),('XXL',4),('3XL',6),('Pins',50) on conflict do nothing;
+insert into public.shop_stock(sku,quantity) values ('XS',1),('S',8),('M',7),('L',4),('XL',6),('XXL',4),('3XL',6),('4XL',2),('Pins',50) on conflict do nothing;
 create table if not exists public.shop_orders (
  id uuid primary key default gen_random_uuid(),
  request_id uuid not null unique,
@@ -30,7 +30,7 @@ begin
  end if;
  if jsonb_typeof(p_items)<>'object' or p_items='{}'::jsonb then raise exception 'INVALID_ITEMS'; end if;
  for k in select jsonb_object_keys(p_items) order by 1 loop
- if k not in ('XS','S','M','L','XL','XXL','3XL','Pins') or (p_items->>k) !~ '^[1-9][0-9]?$' then raise exception 'INVALID_ITEMS'; end if;
+ if k not in ('XS','S','M','L','XL','XXL','3XL','4XL','Pins') or (p_items->>k) !~ '^[1-9][0-9]?$' then raise exception 'INVALID_ITEMS'; end if;
  q:=(p_items->>k)::integer;
  select quantity into available from public.shop_stock where sku=k for update;
  if not found or available<q then raise exception 'OUT_OF_STOCK'; end if;
