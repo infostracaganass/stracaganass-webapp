@@ -2930,6 +2930,7 @@ getEventCountdown(item.date, item.time)?.toLowerCase() !== "oggi" ? (
     </Button>
     <Button variant={adminSection === "push" ? "secondary" : "outline"} onClick={() => setAdminSection("push")}>Notifiche push</Button>
     <Button variant={adminSection === "stracai" ? "secondary" : "outline"} onClick={() => setAdminSection("stracai")}>StracAI</Button>
+    <Button variant="outline" onClick={() => { window.location.href = "/shop-admin"; }}>Straca Shop</Button>
   </div>
   {adminSection === "stracai" ? <StracAIAdmin/> : null}
   {adminSection === "push" ? (
