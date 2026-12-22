@@ -1,0 +1,15 @@
+(function(){
+const root=document.getElementById("straca-shop");if(!root)return;
+const api="https://app.stracaganass.com/api/shop",sizes=["XS","S","M","L","XL","XXL","3XL","4XL","Pins"];
+let stock={},busy=false,requestId=null,lastBody="";
+const el=(id)=>root.querySelector("#"+id);
+const form=el("ss-form"),status=el("ss-status"),submit=el("ss-submit");
+function items(){return Object.fromEntries(sizes.map(k=>[k,Number(el("ss-"+k).value)||0]).filter(x=>x[1]>0))}
+function sum(){const v=items();const count=Object.values(v).reduce((a,b)=>a+b,0);const subtotal=Object.entries(v).reduce((a,[k,n])=>a+n*(k==="Pins"?5:20),0);el("ss-total").textContent="CHF "+(subtotal+(count?5:0)).toFixed(2);submit.disabled=busy||!count||!Object.keys(stock).length;}
+async function refresh(){try{const res=await fetch(api,{cache:"no-store"});const j=await res.json();if(!res.ok||!j.enabled)throw Error();stock=Object.fromEntries(j.stock.map(x=>[x.sku,x.quantity]));for(const k of sizes){const n=stock[k]||0;const inp=el("ss-"+k);inp.max=String(n);inp.value=String(Math.min(n,Number(inp.value)||0));inp.disabled=!n;el("ss-stock-"+k).textContent=n?n+" disponibili":"Esaurito";}status.textContent="";}catch{stock={};status.textContent="Ordinazioni non ancora disponibili. Riprova più tardi.";for(const k of sizes)el("ss-"+k).disabled=true;}sum();}
+form.addEventListener("input",sum);
+form.addEventListener("submit",async e=>{e.preventDefault();if(busy||!form.reportValidity())return;const selected=items();if(!Object.keys(selected).length)return;for(const [k,n] of Object.entries(selected))if(!Number.isInteger(n)||n<1||n>(stock[k]||0)){status.textContent="Controlla le quantità.";return;}
+const fd=new FormData(form);const customer=Object.fromEntries(["firstName","lastName","address","postcode","city","email","note"].map(k=>[k,String(fd.get(k)||"").trim()]));const body={customer,items:selected,consent:fd.get("consent")==="on",website:String(fd.get("website")||"")};const serialized=JSON.stringify(body);if(serialized!==lastBody||!requestId){requestId=crypto.randomUUID();lastBody=serialized;}busy=true;sum();status.textContent="Registrazione in corso…";
+try{const res=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,requestId})});const j=await res.json();if(!res.ok){if(res.status===409)await refresh();throw Error(j.message||"Ordine non registrato.");}form.reset();requestId=null;lastBody="";await refresh();status.textContent="Ordine registrato! Riferimento: "+j.order.id+" · Totale CHF "+Number(j.order.total).toFixed(2)+". Riceverai la merce con la polizza di versamento. Conserva il riferimento."; }catch(err){status.textContent=err instanceof Error?err.message:"Connessione interrotta. Riprova senza cambiare i dati.";}finally{busy=false;sum();}});
+refresh();
+})();
