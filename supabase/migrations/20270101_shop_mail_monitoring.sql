@@ -15,4 +15,14 @@ create index if not exists shop_mail_attempts_order_idx on public.shop_mail_atte
 alter table public.shop_mail_attempts enable row level security;
 revoke all on public.shop_mail_attempts from anon,authenticated;
 grant select,insert,update on public.shop_mail_attempts to service_role;
+create table if not exists public.shop_mail_events (
+ event_id text primary key,
+ provider_id text not null,
+ status text not null check(status in ('accepted','failed','delivered','bounced','complained','delivery_delayed','suppressed')),
+ event_at timestamptz not null
+);
+create index if not exists shop_mail_events_provider_idx on public.shop_mail_events(provider_id,event_at desc);
+alter table public.shop_mail_events enable row level security;
+revoke all on public.shop_mail_events from anon,authenticated;
+grant select,insert on public.shop_mail_events to service_role;
 commit;
