@@ -1,4 +1,5 @@
 const recipient="info@stracaganass.com";
+const adminRecipient=()=>process.env.STRACA_SHOP_ADMIN_EMAIL?.trim()||recipient;
 export function shopMailConfigured(){return Boolean(process.env.RESEND_API_KEY?.trim()&&process.env.STRACA_SHOP_MAIL_FROM?.trim());}
 export async function notifyShopOrder(order:{id:string;total:number},customer:{firstName:string;lastName:string;email:string},items:Record<string,number>){
  const key=process.env.RESEND_API_KEY?.trim(),from=process.env.STRACA_SHOP_MAIL_FROM?.trim();
@@ -13,7 +14,7 @@ export async function notifyShopOrder(order:{id:string;total:number},customer:{f
   }catch{console.error("Shop email unavailable",kind);return false;}
  }
  const [admin,confirmation]=await Promise.all([
-  send("admin",recipient,"STRACA SHOP – Nuovo ordine "+order.id.slice(0,8),"Nuovo ordine registrato.\n"+summary+"\n\nPer consultare i dati di spedizione accedi al pannello amministrativo: https://app.stracaganass.com/shop-admin"),
+  send("admin",adminRecipient(),"STRACA SHOP – Nuovo ordine "+order.id.slice(0,8),"Nuovo ordine registrato.\n"+summary+"\n\nConsulta StracAPP, sezione amministrazione Shop."),
   send("customer",customer.email,"STRACA SHOP – Conferma ordinazione","Ciao "+customer.firstName+"!\n\nGrazie per la tua ordinazione.\n"+summary+"\n\nRiceverai la merce con la polizza QR per il pagamento successivo. Non occorre pagare online. Per domande scrivi a "+recipient+".\n\nVa vorom ben!\nStracaganass")
  ]);
  return {admin,customer:confirmation};
